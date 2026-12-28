@@ -1,0 +1,21 @@
+{
+  "name": "hub",
+  "productName": "Hub",
+  "version": "1.2.0",
+  "description": "Justin's hub: shares one folder with his website",
+  "main": "boot.js",
+  "author": "Justin Richardson",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/engine.test.js",
+    "release": "node tools/release.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

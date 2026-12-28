@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+    <title>Hub</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <aside>
+        <p class="brand">Hub</p>
+        <nav id="nav"></nav>
+        <div id="update" hidden>
+            <p id="update-text"></p>
+            <button id="update-go">Update now</button>
+        </div>
+        <p id="version"></p>
+    </aside>
+
+    <main id="page-files">
+        <div id="setup">
+            <h1>Set up Files</h1>
+            <p class="lead">Three steps, then you can open this folder from your website.</p>
+            <ol class="steps">
+                <li id="step-folder">
+                    <h2>Pick a folder to share</h2>
+                    <p id="folder-now">Only what's inside it can be reached. Start with a test folder full of copies.</p>
+                    <button class="main" id="pick">Pick a folder</button>
+                    <p class="error" id="pick-error" role="alert"></p>
+                </li>
+                <li id="step-password">
+                    <h2>Make your Files password</h2>
+                    <p>You'll type this on your website to unlock your files. Save it in your password manager, because nobody can look it up for you.</p>
+                    <form id="password-form">
+                        <label for="pw">Files password</label>
+                        <div class="line"><input id="pw" type="password" autocomplete="off" spellcheck="false"><button type="button" id="pw-show">Show</button><button type="button" id="pw-make">Make one for me</button></div>
+                        <label for="pw2">Type it again</label>
+                        <div class="line"><input id="pw2" type="password" autocomplete="off" spellcheck="false"><button class="main" id="pw-save">Save password</button></div>
+                        <p class="error" id="pw-error" role="alert"></p>
+                    </form>
+                </li>
+                <li id="step-render">
+                    <h2>Introduce this PC to your server</h2>
+                    <ol class="how">
+                        <li>Copy the hub key. <button id="copy-key">Copy hub key</button></li>
+                        <li>In Render, open <b>login-node</b>, then <b>Environment</b>. <button id="open-render">Open Render</button></li>
+                        <li>Add a variable named <b>HUB_KEY</b>, paste the key as its value, and save.</li>
+                    </ol>
+                    <p>This page moves on by itself once Render restarts, usually in a minute or two.</p>
+                    <p class="now" id="render-now" role="status"></p>
+                </li>
+            </ol>
+        </div>
+
+        <div id="running" hidden>
+            <div class="top">
+                <h1>Files</h1>
+                <button id="pause"></button>
+            </div>
+            <section class="status" id="status-box">
+                <p class="big" id="status-title" role="status"></p>
+                <p id="status-text"></p>
+                <button id="retry" hidden>Try now</button>
+            </section>
+            <dl>
+                <div><dt>Shared folder</dt><dd id="root"></dd><dd><button id="open-folder">Open</button><button id="change-folder">Change</button></dd></div>
+                <div><dt>Data used this month</dt><dd><progress id="used" max="1" value="0" aria-label="Data used this month"></progress> <span id="used-text"></span></dd></div>
+            </dl>
+            <p class="error" id="folder-error" role="alert"></p>
+            <section id="away" class="away">
+                <h2>When this PC is off</h2>
+                <div id="away-setup">
+                    <p>Star files or folders and Hub keeps scrambled copies in Backblaze, so you can still open them on your website.</p>
+                    <button class="main" id="away-start">Set up Backblaze</button>
+                    <form id="b2-form" hidden>
+                        <ol class="how">
+                            <li>In Backblaze, open <b>Application Keys</b> and click <b>Add a New Application Key</b>. <button type="button" id="open-b2">Open Backblaze</button></li>
+                            <li>Name it <b>hub</b>, pick your hub bucket under <b>Allow access to Bucket(s)</b>, and choose <b>Read and Write</b>. Leave the rest alone.</li>
+                            <li>Create it, then copy both parts here right away. Backblaze only shows the second one once.</li>
+                        </ol>
+                        <label for="b2-id">keyID</label>
+                        <div class="line"><input id="b2-id" autocomplete="off" spellcheck="false"></div>
+                        <label for="b2-key">applicationKey</label>
+                        <div class="line"><input id="b2-key" type="password" autocomplete="off" spellcheck="false"><button class="main" id="b2-save">Connect</button></div>
+                        <p class="error" id="b2-error" role="alert"></p>
+                    </form>
+                </div>
+                <div id="away-on" hidden>
+                    <p id="copies-text" role="status"></p>
+                    <ul id="todo" class="todo"></ul>
+                    <label class="switch"><input type="checkbox" id="everything"> <span><b>Copy everything in this folder</b>New files are copied too. Smaller files go first if it doesn't all fit.</span></label>
+                    <ul id="stars"></ul>
+                    <div class="line" id="star-buttons"><button id="star-folder">Star a folder</button><button id="star-file">Star files</button></div>
+                    <ul id="skipped"></ul>
+                    <p class="error" id="star-error" role="alert"></p>
+                </div>
+            </section>
+            <h2>Recent activity</h2>
+            <ul id="activity"></ul>
+        </div>
+    </main>
+
+    <main id="page-settings" hidden>
+        <h1>Settings</h1>
+        <label class="switch"><input type="checkbox" id="start-up"> <span><b>Start with Windows</b>Hub opens quietly by the clock when you log in.</span></label>
+        <label class="switch"><input type="checkbox" id="keep-awake"> <span><b>Keep this PC awake</b>Stops it from falling asleep on its own while sharing. Closing the lid still puts it to sleep, and it uses more battery.</span></label>
+        <label class="switch" id="views-row" hidden><input type="checkbox" id="auto-views"> <span><b>Make 3D views of SolidWorks files automatically</b>Runs SolidWorks in the background while you're away and plugged in. It never touches a SolidWorks window you have open. When this is off, you can still make one from your website.</span></label>
+        <form id="cap-form" class="setting">
+            <label for="cap"><b>Monthly data limit (GB)</b>Render's free plan includes 5 GB a month, so 4 leaves some room.</label>
+            <div class="line"><input id="cap" type="number" min="0.5" max="1000" step="0.5"><button>Save limit</button></div>
+            <p class="error" id="cap-note" role="status"></p>
+        </form>
+        <div class="setting"><p><b>Files password</b>Changing it signs out anyone using your files.</p><button id="change-password">Change password</button></div>
+        <div class="setting"><p><b>Hub key</b>If you think someone else has it, make a new one and paste it into Render.</p><button id="new-key">Make a new key</button></div>
+        <form id="copy-form" class="setting" hidden>
+            <label for="copy-cap"><b>Online storage limit (GB)</b>Backblaze is free up to 10 GB, so 9 leaves some room. Going higher needs a card on your Backblaze account and costs about 70 cents a month per extra 100 GB.</label>
+            <div class="line"><input id="copy-cap" type="number" min="0.5" max="5000" step="0.5"><button>Save limit</button></div>
+            <p class="error" id="copy-note" role="status"></p>
+        </form>
+        <div class="setting" id="b2-off" hidden><p><b>Online copies</b>Turning this off deletes the copies in Backblaze. Your real files stay.</p><button id="disconnect-b2">Turn off</button><p class="error" id="b2-off-error" role="alert"></p></div>
+        <div class="setting"><p><b>Updates</b><span id="update-note">Hub checks by itself every few hours.</span></p><button id="check-update">Check now</button></div>
+    </main>
+
+    <script src="words.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
