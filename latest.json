@@ -1,19 +1,19 @@
 {
- "version": "1.2.4",
+ "version": "1.3.0",
  "shell": 1,
- "notes": "Makes 3D views of all your SolidWorks files by itself, shows how many are left, and adds a Make them now button.",
+ "notes": "New Today page: a few things from your todo note each day, with timers, a small popup, and blocked sites.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "4d845e9768c07f9c197f6a795c88ec7154878aab5ddc71bf867bb0e4881c3f75"
+   "sha256": "3de1ae6af732aefbab5c3fece176625325521347fc38c548f45402e3d97dcc97"
   },
   {
    "path": "preload.js",
-   "sha256": "205e4077a4278bbecd4b38fe78b4591f43770c01da75f556e19e05740e949d76"
+   "sha256": "04bdfc7ad75ed5fd0a83e63252cbf3810580fe22bb107e9edf1cfa3391dcd35a"
   },
   {
    "path": "package.json",
-   "sha256": "c877f6f110fead5e49e4dec7c24d3e30244404c43a97b846e21599f15834e1a5"
+   "sha256": "27c8d409a2e43e5b75ccf3114b38a856b84972749f03c16251df639337c54fc8"
   },
   {
    "path": "lib/b2.js",
@@ -24,12 +24,28 @@
    "sha256": "0b793013f3f0bf0256178a74012a7d3f208346e4355c990ea1e90cacab74e43d"
   },
   {
+   "path": "lib/blocker.js",
+   "sha256": "f5d2b35770b096582266b6f89370b1f750519dcd12b1a365a9d03b5c4d821857"
+  },
+  {
+   "path": "lib/calendar.js",
+   "sha256": "943987c856da35a14989fbca246730ae1e5994eed777ad13eb8880ee71e86fcc"
+  },
+  {
+   "path": "lib/claude.js",
+   "sha256": "f2adb14806bef0372a2091ae061e3be78564adeef1f47ca1baf9bc980612fabb"
+  },
+  {
    "path": "lib/copies.js",
    "sha256": "2f48e4ccf563054d4f5fbb16874edf73b25b1ea7895d3197ee3c66fbbd52abc3"
   },
   {
    "path": "lib/folder.js",
    "sha256": "9996dad84b627709f58cda2363262d5668937b8047e9eae273a6f8d859d3103f"
+  },
+  {
+   "path": "lib/front-window.ps1",
+   "sha256": "1be3838830b1512e1d22ef37489bb5760cffee778565ac82b04f685a1b2fa0d3"
   },
   {
    "path": "lib/link.js",
@@ -48,8 +64,28 @@
    "sha256": "5000545eb4d84e69cb49b53937550c530c3c5e86083d61038050f95a122612cd"
   },
   {
+   "path": "lib/today-windows.js",
+   "sha256": "1b8d78c0bb6301ab2f7e818068857769357efaa53d74af7ed53d985111895214"
+  },
+  {
+   "path": "lib/today.js",
+   "sha256": "6adecc5e081b37e4a110d1c28ea839913d9ddf2950ddb1518bb9eb6d7a201089"
+  },
+  {
+   "path": "lib/todo.js",
+   "sha256": "b2e1498b3850c393bc3d7a75d83b6bceb7bca7987354e731b9980b78cb06383c"
+  },
+  {
    "path": "lib/update.js",
    "sha256": "5729237531747dc53178824e80be25c83b47ab328713d05f365c440e4d550b25"
+  },
+  {
+   "path": "lib/vendor/ical-LICENSE.txt",
+   "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  {
+   "path": "lib/vendor/ical.cjs",
+   "sha256": "74b6aa16936daa102ca216a29c8c25b53468762dd793bd9b106074aaa7961c65"
   },
   {
    "path": "lib/views.js",
@@ -57,11 +93,19 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "432d7e9ee1aac6995a1e3db33c338d074ada307f4816ed156374f3a5cf4ba89c"
+   "sha256": "95ef74329bf15cc9e85daefd5c605e333348a4f8f8ac2980ff82dac32fa0fa83"
   },
   {
    "path": "ui/app.js",
-   "sha256": "c6d0dc43b97d8c69ff537205e622c26c52bf48e703635b9954892f526c46f593"
+   "sha256": "d6ee1a7b75b81ac6f027c7d2f5321bfb1846f0baa8b045e6037eabd96dd5f42a"
+  },
+  {
+   "path": "ui/cover.html",
+   "sha256": "5301cbd339c162822a93e2972313490ad45efd13e69084fdb7719b4dcdc1521f"
+  },
+  {
+   "path": "ui/cover.js",
+   "sha256": "0b0c7d487d350c21670eb68f922bfa5b8a7d86aa23cc2f52194084e2f80a7325"
   },
   {
    "path": "ui/fonts/Outfit-VariableFont_wght.ttf",
@@ -77,7 +121,23 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "53c176c28489f7551bbdae75e61849a34fb65761454c143e684f1fa1087fe463"
+   "sha256": "a0e5e7068b547ac51195f8a5cc501cb42ab0b66fd01013481398df9865d9b193"
+  },
+  {
+   "path": "ui/little.css",
+   "sha256": "acb1cf8e11920b64b06d56d4482c4c1875d5d742f7f57e4d0fc6e98d49f97a20"
+  },
+  {
+   "path": "ui/popup.html",
+   "sha256": "86220a2100c164d14903ab539dfecf0762bed1b6881cdb2058798a7cb1897e9f"
+  },
+  {
+   "path": "ui/popup.js",
+   "sha256": "f85d343c6b644e533574e3524923d4844c29fbc4f0af610882b44702ea73cb28"
+  },
+  {
+   "path": "ui/today.js",
+   "sha256": "7e98d14519e5a4a640e1da0b7bc7f02b4a73c7f920fd1dbf593c82db53b508ac"
   },
   {
    "path": "ui/words.js",

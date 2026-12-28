@@ -12,6 +12,7 @@ const { Copies } = require('./lib/copies');
 const backblaze = require('./lib/backblaze');
 const { SolidWorks } = require('./lib/solidworks');
 const { Views } = require('./lib/views');
+const { TodayFeature } = require('./lib/today-windows');
 
 const SERVER = process.env.HUB_SERVER || 'wss://login-node-tcxf.onrender.com/hub/device';
 const RENDER_PAGE = 'https://dashboard.render.com';
@@ -20,13 +21,13 @@ const ICON = path.join(__dirname, 'ui', 'icon.png');
 const ITERATIONS = 600000;
 const GB = 1e9;
 
-let win, tray, link, copies, solidworks, views, haveSolidWorks = false, setupNotes = null, awake, found = null, quitting = false, problem = '', updating = '';
+let win, tray, link, copies, solidworks, views, today, haveSolidWorks = false, setupNotes = null, awake, found = null, quitting = false, problem = '', updating = '';
 const activity = [];
 
 // ---- Settings (saved in the app data folder) ----
 const settingsFile = path.join(app.getPath('userData'), 'settings.json');
 const settings = { root: '', salt: '', master: '', hubKey: '', paused: false, startUp: true, keepAwake: false, capGB: 4, month: '', used: 0, toldTray: false,
-    b2: '', stars: [], done: [], copyGB: 9, autoViews: false };     // Backblaze is free up to 10
+    b2: '', stars: [], done: [], copyGB: 9, autoViews: false, today: {} };     // Backblaze is free up to 10
 try { Object.assign(settings, JSON.parse(fs.readFileSync(settingsFile, 'utf8'))); }
 catch (e) { if (e.code !== 'ENOENT') { try { fs.renameSync(settingsFile, settingsFile + '.broken'); } catch { /* keep going */ } } }
 function saveSettings() {
@@ -129,6 +130,7 @@ function status() {
         visitors: link ? link.count() : 0, activity,
         solidworks: haveSolidWorks, autoViews: settings.autoViews, views: views ? views.status : null,
         copies: settings.b2 ? { ...(copies ? copies.status : { state: 'off' }), skipped: copies ? copies.status.skipped.slice(0, 20) : [], usedGB: copies ? copies.status.used / GB : 0, capGB: settings.copyGB, stars: settings.stars, notes: setupNotes } : null,
+        today: today ? today.view() : null,
         update: found && { version: found.version, notes: found.notes, needsDownload: found.needsDownload }, updating,
     };
 }
@@ -137,6 +139,7 @@ function statusSoon() {
     statusTimer = statusTimer || setTimeout(() => {
         statusTimer = null;
         if (win && !win.isDestroyed()) win.webContents.send('status', status());
+        if (today) today.refresh();
         if (tray) tray.setToolTip(`Hub: ${trayText()}`);
     }, 150);
 }
@@ -241,6 +244,7 @@ const calls = {
     openBackblaze: () => shell.openExternal('https://secure.backblaze.com/app_keys.htm'),
     openBuckets: () => shell.openExternal('https://secure.backblaze.com/b2_buckets.htm'),
     openRender: () => shell.openExternal(RENDER_PAGE),
+    openCalendar: () => shell.openExternal('https://calendar.google.com/calendar/u/0/r/settings'),
     openFolder: () => settings.root && shell.openPath(settings.root),
     retry: () => (link ? link.reconnectNow() : startFiles()),
     async pause(on) { settings.paused = !!on; saveSettings(); log(on ? 'Sharing paused' : 'Sharing resumed'); await startFiles(); },
@@ -267,8 +271,13 @@ const calls = {
 };
 ipcMain.handle('hub', async (event, name, value) => {
     // Only this app's own page may use these.
-    if (!event.senderFrame || event.senderFrame.url.split(/[?#]/)[0] !== pathToFileURL(PAGE).href || !Object.hasOwn(calls, name)) throw new Error('Not allowed');
-    return calls[name](value);
+    const from = event.senderFrame ? event.senderFrame.url.split(/[?#]/)[0] : '';
+    if (from === pathToFileURL(PAGE).href) {
+        if (Object.hasOwn(calls, name)) return calls[name](value);
+        if (today && Object.hasOwn(today.calls, name)) return today.calls[name](value);
+    }
+    if (today && today.mayAsk(from, name)) return today.calls[name](value);         // the popup and the cover
+    throw new Error('Not allowed');
 });
 
 // Sharing a whole drive or a Windows folder would be asking for trouble.
@@ -293,6 +302,7 @@ function restart() {
     if (link) link.stop();
     if (copies) copies.stop();
     if (solidworks) { views.stop(); solidworks.stop(); }
+    if (today) today.stop();
     global.hub.healthy();
     app.relaunch();
     app.exit(0);
@@ -325,7 +335,7 @@ else {
     app.setAppUserModelId('com.justinprichardson.hub');
     app.on('second-instance', show);
     app.on('window-all-closed', () => {});
-    app.on('before-quit', () => { quitting = true; if (link) link.stop(); if (copies) copies.stop(); if (solidworks) { views.stop(); solidworks.stop(); } saveSettings(); global.hub.healthy(); });
+    app.on('before-quit', () => { quitting = true; if (link) link.stop(); if (copies) copies.stop(); if (solidworks) { views.stop(); solidworks.stop(); } if (today) today.stop(); saveSettings(); global.hub.healthy(); });
     app.whenReady().then(async () => {
         if (process.env.HUB_DATA && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);     // testing only
         Menu.setApplicationMenu(null);
@@ -340,6 +350,11 @@ else {
             { label: 'Quit', click: () => app.quit() },
         ]));
         applyStartUp();
+        // If this ever breaks, Files should still work.
+        try {
+            today = new TodayFeature({ memory: settings.today, save: saveSettings, changed: statusSoon, hide, reveal, log, show: (page) => { show(); if (page) win.webContents.send('go', page); }, main: () => win });
+            today.start().catch((e) => console.error(e));
+        } catch (e) { console.error(e); today = null; log(`Today couldn't start: ${e.message}`); }
         powerMonitor.on('resume', () => { if (link) { if (link.ws) link.ws.terminate(); setTimeout(() => link && link.reconnectNow(), 2000); } if (copies) copies.soon(5000); });
         haveSolidWorks = await SolidWorks.installed();
         await startFiles();

@@ -1,6 +1,6 @@
 // The app's window. Adding a feature means adding a page here and a line to PAGES.
 const $ = (id) => document.getElementById(id);
-const PAGES = [['files', 'Files'], ['settings', 'Settings']];
+const PAGES = [['today', 'Today'], ['files', 'Files'], ['settings', 'Settings']];
 let s = null, updateError = '', changing = false, connectedOnce = false;
 
 function go(page) {
@@ -63,6 +63,7 @@ function draw(next) {
     $('views-row').hidden = !s.solidworks;
     $('auto-views').checked = s.autoViews;
     drawViews();
+    drawToday(s.today);
     if (document.activeElement !== $('cap')) $('cap').value = s.capGB;
     $('version').textContent = `Version ${s.version}`;
     $('update').hidden = !s.update;
@@ -187,6 +188,10 @@ $('password-form').onsubmit = async (e) => {
     draw(await hub.call('status'));
 };
 
-go('files');
-hub.onStatus(draw);
-hub.call('status').then(draw);
+// Once every page's script is in.
+addEventListener('DOMContentLoaded', () => {
+    go('files');
+    hub.onStatus(draw);
+    hub.onGo(go);
+    hub.call('status').then((now) => { draw(now); if (now.today && now.today.note) go('today'); });
+});

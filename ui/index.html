@@ -17,6 +17,45 @@
         <p id="version"></p>
     </aside>
 
+    <main id="page-today" hidden>
+        <div class="top"><h1>Today</h1><p id="today-date" class="soft"></p></div>
+        <section id="today-setup" class="away">
+            <h2>Pick your todo note</h2>
+            <p>Choose the note in your Obsidian vault. Hub picks a few things from it each day. Your layout stays the same: the only change Hub ever makes is crossing out what you finish.</p>
+            <button class="main" id="pick-note">Pick the note</button>
+            <p class="error" id="note-error" role="alert"></p>
+        </section>
+        <div id="today-on" hidden>
+            <p class="error" id="note-problem" role="alert"></p>
+            <section class="status on" id="now" hidden>
+                <p class="big clock" id="now-clock"></p>
+                <p id="now-task"></p>
+                <p id="now-step"></p>
+                <div class="line"><button id="now-done">Finished it</button><button id="now-worked">Got somewhere</button><button id="now-more">10 more minutes</button><button id="now-stop">Stop the timer</button></div>
+                <p class="error" id="now-error" role="alert"></p>
+            </section>
+            <ul id="picks"></ul>
+            <p class="error" id="picks-error" role="alert"></p>
+            <p class="soft" id="claude-note"></p>
+            <div id="calendar-part">
+                <h2>On your calendar</h2>
+                <ul id="agenda" class="plain"></ul>
+                <form id="calendar-form">
+                    <p>Connect Google Calendar so Hub knows your deadlines and when you're busy. It can look, but not change anything.</p>
+                    <ol class="how">
+                        <li>Open Google Calendar's settings and click your calendar's name on the left. <button type="button" id="open-calendar">Open settings</button></li>
+                        <li>Scroll to <b>Integrate calendar</b> and copy <b>Secret address in iCal format</b>.</li>
+                        <li>Paste it here. Treat it like a password: anyone with it can read your calendar.</li>
+                    </ol>
+                    <label for="ics">Secret address</label>
+                    <div class="line"><input id="ics" type="password" autocomplete="off" spellcheck="false"><button class="main" id="ics-save">Connect</button></div>
+                    <p class="error" id="ics-error" role="alert"></p>
+                </form>
+            </div>
+            <details id="rest"><summary>Everything else on your list</summary><div id="rest-list"></div></details>
+        </div>
+    </main>
+
     <main id="page-files">
         <div id="setup">
             <h1>Set up Files</h1>
@@ -102,6 +141,18 @@
 
     <main id="page-settings" hidden>
         <h1>Settings</h1>
+        <div id="today-settings" hidden>
+            <h2 class="group">Today</h2>
+            <form id="per-day-form" class="setting"><label for="per-day"><b>Tasks a day</b>You get fewer when your calendar is packed.</label><div class="line"><input class="short" id="per-day" type="number" min="1" max="10" step="1"><button>Save</button></div><p class="error" id="per-day-error" role="alert"></p></form>
+            <label class="switch"><input type="checkbox" id="popups"> <span><b>Pop up in the corner</b>Offers your next task when nothing's on your calendar. Close it 3 times and it stays quiet until tomorrow.</span></label>
+            <form id="every-form" class="setting"><label for="every"><b>Minutes between popups</b></label><div class="line"><button type="button" id="try-popup">Show me one</button><input class="short" id="every" type="number" min="15" max="480" step="5"><button>Save</button></div><p class="error" id="every-error" role="alert"></p></form>
+            <label class="switch"><input type="checkbox" id="use-claude"> <span><b>Let Claude set the timers</b><span id="claude-state"></span></span></label>
+            <label class="switch"><input type="checkbox" id="block"> <span><b>Cover blocked sites and apps during a timer</b>You can still get through if a task needs one.</span></label>
+            <form id="block-form" class="setting"><div class="two"><label for="sites"><b>Sites</b><textarea id="sites" rows="7" spellcheck="false"></textarea></label><label for="apps"><b>Apps</b><textarea id="apps" rows="7" spellcheck="false"></textarea></label></div><button>Save lists</button></form>
+            <div class="setting"><p><b>Todo note</b><span id="note-now"></span></p><button id="change-note">Change</button><p class="error" id="change-note-error" role="alert"></p></div>
+            <div class="setting" id="calendar-off"><p><b>Calendar</b>Connected with your secret address.</p><button id="remove-calendar">Disconnect</button></div>
+            <h2 class="group">Hub and Files</h2>
+        </div>
         <label class="switch"><input type="checkbox" id="start-up"> <span><b>Start with Windows</b>Hub opens quietly by the clock when you log in.</span></label>
         <label class="switch"><input type="checkbox" id="keep-awake"> <span><b>Keep this PC awake</b>Stops it from falling asleep on its own while sharing. Closing the lid still puts it to sleep, and it uses more battery.</span></label>
         <label class="switch" id="views-row" hidden><input type="checkbox" id="auto-views"> <span><b>Make 3D views of SolidWorks files automatically</b>Runs SolidWorks in the background once you haven't touched this PC for 2 minutes, while it's plugged in and SolidWorks is closed.</span></label>
@@ -124,5 +175,6 @@
 
     <script src="words.js"></script>
     <script src="app.js"></script>
+    <script src="today.js"></script>
 </body>
 </html>

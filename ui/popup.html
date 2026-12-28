@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'">
+    <title>Hub</title>
+    <link rel="stylesheet" href="little.css">
+</head>
+<body class="popup">
+    <div id="box">
+        <div id="timer" hidden><button id="open-timer" title="Open Hub"><span id="clock"></span><span id="doing"></span></button></div>
+        <div id="ask" hidden>
+            <div class="row"><p id="ask-title"></p><button class="x" id="close" aria-label="Not now">&times;</button></div>
+            <p id="ask-step"></p>
+            <div class="line"><button class="main" id="ask-start"></button><button id="ask-open">Open Hub</button></div>
+        </div>
+        <div id="up" hidden>
+            <p id="up-title"></p>
+            <div class="line"><button class="main" id="up-done">Finished it</button><button id="up-worked">Got somewhere</button><button id="up-more">10 more</button></div>
+            <p class="error" id="up-error" role="alert"></p>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>
