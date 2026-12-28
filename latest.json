@@ -1,11 +1,11 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "shell": 1,
- "notes": "3D views of SolidWorks files.",
+ "notes": "Fixes SolidWorks looking open when it isn't.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "f8c259b8a855992885604837cb634c328fabb61515b369a2ba747194703f2272"
+   "sha256": "d267359f7b8429f561ab78df141df83da749eab1dbc5fbca87caf46c87dbd7ba"
   },
   {
    "path": "preload.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "c68e4f24b0353656a9c2b63919ac4c979d15f25cff304cb2484292353e2bc75f"
+   "sha256": "807e67d140e8ddbd8861c5e3f2fcefee73ad7a4d3dcee3d9a0adcb0b53462923"
   },
   {
    "path": "lib/b2.js",
@@ -41,11 +41,11 @@
   },
   {
    "path": "lib/solidworks.js",
-   "sha256": "270cdd6ce30b14a479cf36a8ae80609798914a78c396c3c1756a0352243a5d30"
+   "sha256": "cdc370544a5a5b7753d223ab1a17fea3a7f6af8152950d60118341952f94c323"
   },
   {
    "path": "lib/solidworks.ps1",
-   "sha256": "7e68fe165063d11ebc25681dceff8815f2a519c2a08ee43b2af338850c98ed8f"
+   "sha256": "145b0c067328ee703dab06c986b5a0d7e1430f71102de7b3363e16b35ae2bf2f"
   },
   {
    "path": "lib/update.js",

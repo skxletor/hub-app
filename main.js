@@ -104,6 +104,7 @@ function startSolidWorks(folder) {
         if (s.state === 'failed') log(`No 3D view of ${p}: ${s.why}`);
         statusSoon();
     });
+    solidworks.on('note', log);
     solidworks.on('problem', (e) => { console.error(e); log(`SolidWorks said: ${String(e.message).slice(0, 300)}`); });
 }
 // Catches up on its own, but only when nobody is using the PC and it's plugged in.

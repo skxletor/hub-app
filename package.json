@@ -1,7 +1,7 @@
 {
   "name": "hub",
   "productName": "Hub",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Justin's hub: shares one folder with his website",
   "main": "boot.js",
   "author": "Justin Richardson",

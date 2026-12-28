@@ -1,19 +1,30 @@
 # Asks SolidWorks to save STEP copies of parts and assemblies.
-# It never touches a SolidWorks window you already have open: if one is running,
-# it stops right away. The original files are opened read-only and never saved.
+# It never touches a SolidWorks window you already have open: if there is one,
+# it stops right away. A hidden SolidWorks with nothing open in it is fine to use. The original files are opened read-only and never saved.
 param([Parameter(Mandatory = $true)][string]$JobFile)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
 function Say([string]$text) { [Console]::Out.WriteLine(($text -replace '[\r\n]+', ' ')); [Console]::Out.Flush() }
 
 $jobs = @(Get-Content -LiteralPath $JobFile -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ })
-if (Get-Process -Name SLDWORKS -ErrorAction SilentlyContinue) { Say 'BUSY'; exit 3 }
+$running = @(Get-Process -Name SLDWORKS -ErrorAction SilentlyContinue)
+foreach ($p in $running) { if ([long]$p.MainWindowHandle -ne 0) { Say 'BUSY'; exit 3 } }
+$borrowed = $running.Count -gt 0
+if ($borrowed) { Say 'BORROW' }
+$mine = 0
 
 $sw = $null
 try { $sw = New-Object -ComObject SldWorks.Application } catch { Say "NOSTART $($_.Exception.Message)"; exit 4 }
 try {
-    $mine = Get-Process -Name SLDWORKS -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($mine) { Say "PID $($mine.Id)" }
+    if ($borrowed) {
+        # Somebody else's hidden SolidWorks: leave it alone if it has files open.
+        $docs = 0
+        try { $docs = [int]$sw.GetDocumentCount() } catch { }
+        if ($docs -gt 0) { Say 'BUSY'; exit 3 }
+    } else {
+        $new = Get-Process -Name SLDWORKS -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($new) { $mine = $new.Id; Say "PID $mine" }
+    }
     try { $sw.Visible = $false; $sw.UserControl = $false } catch { }
     for ($n = 0; $n -lt 180; $n++) {
         try { if ($sw.StartupProcessCompleted) { break } } catch { }
@@ -39,6 +50,17 @@ try {
     }
     Say 'DONE'
 } finally {
-    try { $sw.ExitApp() } catch { }
+    if (-not $borrowed) { try { $sw.ExitApp() } catch { } }
     try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($sw) } catch { }
+    if ($mine) {
+        # SolidWorks sometimes says goodbye but keeps running unseen. Don't leave it behind.
+        for ($n = 0; $n -lt 20; $n++) {
+            if (-not (Get-Process -Id $mine -ErrorAction SilentlyContinue)) { $mine = 0; break }
+            Start-Sleep -Seconds 1
+        }
+        if ($mine) {
+            $left = Get-Process -Id $mine -ErrorAction SilentlyContinue
+            if ($left -and [long]$left.MainWindowHandle -eq 0) { Stop-Process -Id $mine -Force -ErrorAction SilentlyContinue }
+        }
+    }
 }

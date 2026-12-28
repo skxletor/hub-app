@@ -22,8 +22,14 @@ test('problems are explained and one bad file does not stop the rest', async () 
     assert.match(s.state('newer.SLDPRT').why, /newer version/); assert.match(s.state('broken.SLDPRT').why, /couldn't open/); assert.match(s.state('nosave.SLDPRT').why, /couldn't make/); assert.equal(s.state('fine.SLDPRT').state, 'ready'); assert.deepEqual(await s.missing(), []);
 });
 test('an open SolidWorks is never touched; a missing or stuck one is handled', async () => {
-    let t = await setup('', { isOpen: async () => true }); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /is open/); assert.equal(t.log(), ''); assert.deepEqual(await t.s.missing(), ['a.SLDPRT']);
+    let t = await setup('open'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /is open/); assert.equal(t.log(), ''); assert.deepEqual(await t.s.missing(), ['a.SLDPRT']);
     t = await setup('open'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /is open/); assert.equal(t.log(), '');
+    // a hidden one with nothing open is used and left running; one with files open is left alone; a frozen one is explained
+    t = await setup('ghost'); const notes = []; t.s.on('note', (n) => notes.push(n)); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.equal(t.s.state('a.SLDPRT').state, 'ready', t.s.state('a.SLDPRT').why); assert(!/exit|stopped/.test(t.log())); assert.equal(notes.length, 1);
+    t = await setup('ghostdocs'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /is open/); assert.equal(t.log(), '');
+    t = await setup('ghosthang'); t.s.startWait = 4000; fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /hidden SolidWorks is stuck/); assert.equal(t.log(), '');
+    // ours is cleaned up if it won't quit
+    t = await setup('lingers'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.equal(t.s.state('a.SLDPRT').state, 'ready'); assert.match(t.log(), /exit[^]*stopped 999999/);
     t = await setup('broken'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /didn't start/);
     t = await setup('', { shell: '/no/such/program' }); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /didn't start/);
     t = await setup(); fs.writeFileSync(t.root + '/hang.SLDPRT', 'x'); await t.s.ask('hang.SLDPRT'); await until(() => t.s.state('hang.SLDPRT').state === 'working'); t.s.pid = 0; t.s.stop(); await t.idle(); assert.equal(t.s.state('hang.SLDPRT').state, 'failed');
