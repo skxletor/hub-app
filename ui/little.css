@@ -22,4 +22,5 @@ button.main { background: #fff; color: #1a2b45; } button.main:hover { background
 .cover h1 { font: 500 34px/1.15 "Outfit", sans-serif; margin: 0; }
 .cover #clock { font: 500 64px/1.2 "Outfit", sans-serif; font-variant-numeric: tabular-nums; }
 .cover #doing { font-size: 17px; font-weight: 600; }
-.cover .soft { color: #cdd7e6; margin: 6px 0 22px; }
+.cover .line { justify-content: center; margin-top: 22px; }
+.cover .soft { color: #cdd7e6; margin: 6px 0 0; }

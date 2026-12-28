@@ -1,7 +1,8 @@
 # Prints one line whenever the open windows change: each one's app, title, place on
 # the screen, and which is on top of which. It stops by itself if Hub closes.
 # Started by blocker.js, only while a timer runs.
-param([int]$HubId)
+# Hub can ask it to tuck a window away or bring it back, by leaving a note in the file $Orders.
+param([int]$HubId, [string]$Orders)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 # Windows' built-in PowerShell only knows older C#, so keep this simple.
@@ -23,6 +24,9 @@ public static class HubWindows {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr window, StringBuilder text, int max);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int GetBox(IntPtr window, int what, out Box box, int size);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int GetNumber(IntPtr window, int what, out int value, int size);
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr window, int how);
+    public static void Tuck(long window) { ShowWindowAsync(new IntPtr(window), 7); }      // minimized, without jumping to another window
+    public static void Bring(long window) { ShowWindowAsync(new IntPtr(window), 9); }     // back how it was
     static Dictionary<uint, string> names = new Dictionary<uint, string>();
     static int turns = 0;
 
@@ -74,6 +78,16 @@ $turn = 0
 while ($true) {
     $turn++
     if ($turn % 20 -eq 0 -and -not (Get-Process -Id $HubId -ErrorAction SilentlyContinue)) { exit }
+    if ($Orders -and [IO.File]::Exists($Orders)) {
+        try {
+            $lines = [IO.File]::ReadAllLines($Orders)
+            [IO.File]::Delete($Orders)
+            foreach ($line in $lines) {
+                if ($line -match '^tuck (\d+)$') { [HubWindows]::Tuck([long]$Matches[1]) }
+                elseif ($line -match '^bring (\d+)$') { [HubWindows]::Bring([long]$Matches[1]) }
+            }
+        } catch { }     # Hub is still writing it, so look again next time
+    }
     $now = [HubWindows]::List()
     if ($now -cne $last) { [Console]::Out.WriteLine($now); [Console]::Out.Flush(); $last = $now }
     Start-Sleep -Milliseconds 250
