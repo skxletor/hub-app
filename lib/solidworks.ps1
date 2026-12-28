@@ -26,6 +26,7 @@ try {
         if ($new) { $mine = $new.Id; Say "PID $mine" }
     }
     try { $sw.Visible = $false; $sw.UserControl = $false } catch { }
+    try { Say "INFO SolidWorks $($sw.RevisionNumber())" } catch { }
     for ($n = 0; $n -lt 180; $n++) {
         try { if ($sw.StartupProcessCompleted) { break } } catch { }
         Start-Sleep -Seconds 1
@@ -35,9 +36,25 @@ try {
         Say "START $i"
         try {
             [int]$err = 0; [int]$warn = 0
-            # 1 = part, 2 = assembly. Options 1 (no pop-ups) + 2 (read-only).
-            $doc = $sw.OpenDoc6([string]$job.in, [int]$job.type, 3, '', [ref]$err, [ref]$warn)
-            if ($null -eq $doc) { Say "FAIL $i open $err"; continue }
+            $doc = $null; $why = ''; $code = 0
+            # Way 1: hand SolidWorks a form with the options filled in. This suits
+            # PowerShell best, because nothing has to be passed back separately.
+            try {
+                $form = $sw.GetOpenDocSpec([string]$job.in)
+                $form.DocumentType = [int]$job.type
+                $form.ReadOnly = $true
+                $form.Silent = $true
+                $doc = $sw.OpenDoc7($form)
+                try { $code = [int]$form.Error } catch { }
+            } catch { $why = "way 1: $($_.Exception.Message)" }
+            # Way 2: the older call. 1 = part, 2 = assembly. Options 1 (no pop-ups) + 2 (read-only).
+            if ($null -eq $doc) {
+                try {
+                    $doc = $sw.OpenDoc6([string]$job.in, [int]$job.type, 3, '', [ref]$err, [ref]$warn)
+                    if ($err) { $code = $err }
+                } catch { $why = "$why way 2: $($_.Exception.Message)" }
+            }
+            if ($null -eq $doc) { Say "FAIL $i open $code $why"; continue }
             $why = ''
             # Options 1 (no pop-ups) + 2 (save a copy, leave the original alone).
             try { [void]$doc.SaveAs3([string]$job.out, 0, 3) } catch { $why = $_.Exception.Message }

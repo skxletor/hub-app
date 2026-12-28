@@ -18,7 +18,15 @@ function global:New-Object {
     $app | Add-Member ScriptMethod GetDocumentCount { if ($global:mode -eq 'ghostdocs') { 2 } else { 0 } }
     $app | Add-Member ScriptMethod ExitApp { $global:exited = $true; [IO.File]::AppendAllText($env:FAKE_LOG, "exit visible=$($this.Visible)`n") }
     $app | Add-Member ScriptMethod CloseDoc { param($t) [IO.File]::AppendAllText($env:FAKE_LOG, "close $t`n") }
-    $app | Add-Member ScriptMethod OpenDoc6 {
+    $app | Add-Member ScriptMethod RevisionNumber { '34.1.0' }
+    $app | Add-Member ScriptMethod GetOpenDocSpec { param($f) if ($global:mode -in 'oldway', 'noway') { throw 'Type mismatch (spec)' }; [pscustomobject]@{ FileName = $f; DocumentType = 0; ReadOnly = $false; Silent = $false; Error = 0 } }
+    $app | Add-Member ScriptMethod OpenDoc7 { param($s)
+        if (-not ($s.ReadOnly -and $s.Silent)) { throw 'must be read-only and silent' }
+        $e = 0; $d = $this.Really($s.FileName, $s.DocumentType, 3, '', ([ref]$e), ([ref]$null)); $s.Error = $e; return $d }
+    $app | Add-Member ScriptMethod OpenDoc6 { param($file, $type, $options, $config, $err, $warn)
+        if ($global:mode -ne 'oldway') { throw 'Type mismatch (DISP_E_TYPEMISMATCH)' }
+        return $this.Really($file, $type, $options, $config, $err, $warn) }
+    $app | Add-Member ScriptMethod Really {
         param($file, $type, $options, $config, $err, $warn)
         [IO.File]::AppendAllText($env:FAKE_LOG, "open type=$type options=$options $file`n")
         if ($file -match 'newer') { $err.Value = 8192; return $null }

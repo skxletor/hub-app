@@ -1,7 +1,7 @@
 {
- "version": "1.2.1",
+ "version": "1.2.2",
  "shell": 1,
- "notes": "Fixes SolidWorks looking open when it isn't.",
+ "notes": "Fixes opening SolidWorks parts, and shows what SolidWorks said if it fails.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "807e67d140e8ddbd8861c5e3f2fcefee73ad7a4d3dcee3d9a0adcb0b53462923"
+   "sha256": "c23de807581250ffc56793e7312acc48d89e8b5e5bd12c63113e54ecece10c5d"
   },
   {
    "path": "lib/b2.js",
@@ -41,15 +41,15 @@
   },
   {
    "path": "lib/solidworks.js",
-   "sha256": "cdc370544a5a5b7753d223ab1a17fea3a7f6af8152950d60118341952f94c323"
+   "sha256": "66c13072a1552d5b9c306517b085f290271143d87c1b14c1e625a6915e063013"
   },
   {
    "path": "lib/solidworks.ps1",
-   "sha256": "145b0c067328ee703dab06c986b5a0d7e1430f71102de7b3363e16b35ae2bf2f"
+   "sha256": "757b4787b27be86989a17779ac4564ac75a1ecea7fdcd7fd1c1f26542f1f0373"
   },
   {
    "path": "lib/update.js",
-   "sha256": "0b352d6f14ae1a4ea29723c89be70c2d156d8d871719c79786a755310bd5a8a5"
+   "sha256": "5729237531747dc53178824e80be25c83b47ab328713d05f365c440e4d550b25"
   },
   {
    "path": "ui/app.css",
