@@ -1,7 +1,7 @@
 {
- "version": "1.3.3",
+ "version": "1.4.0",
  "shell": 1,
- "notes": "Covered sites are muted now, so Instagram reels go quiet too.",
+ "notes": "A browser add-on that swaps blocked sites for a \"can wait\" page. Set it up once in Settings, under Browser add-on.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,11 @@
   },
   {
    "path": "package.json",
-   "sha256": "592d6993484a72b589e2889a64ecf48cebc15d16628cf50612337c3dde0c0bda"
+   "sha256": "3393e4b9276f5379279cff59b53aa4b17804d1d9cda000802a0af45a04ccc11b"
+  },
+  {
+   "path": "lib/addon.js",
+   "sha256": "db4e90f5bd8c5c5805fa1203cf580273ccdc954142a8260e6c0619552c5541c5"
   },
   {
    "path": "lib/b2.js",
@@ -61,7 +65,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "68072f56a13d4590cc0fed9db53e4983fa3f6986a606c51cb8e3d64f1bddfe76"
+   "sha256": "5fa9d19058bf2e16ede8fcfca68714962e805084408d00150fc87fc797550114"
   },
   {
    "path": "lib/today.js",
@@ -93,7 +97,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "95ef74329bf15cc9e85daefd5c605e333348a4f8f8ac2980ff82dac32fa0fa83"
+   "sha256": "4e24c1062a40af1997a987af714d14e96e7b265a12948927d86b4838cc3c0f0f"
   },
   {
    "path": "ui/app.js",
@@ -121,7 +125,7 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "cd8c697a71e023564d821ed6c9cfbadaeb50233395ac71f155a0fde782bac6bc"
+   "sha256": "bc97278118b87b49a32a893fa4c9f91a2abf4914510c2440f6ca4aa7bd3ab4b6"
   },
   {
    "path": "ui/little.css",
@@ -137,11 +141,31 @@
   },
   {
    "path": "ui/today.js",
-   "sha256": "7e98d14519e5a4a640e1da0b7bc7f02b4a73c7f920fd1dbf593c82db53b508ac"
+   "sha256": "46041a5c8d22eed0ce02235b2d0d44a5409e8f56f4ed7b1e327f94e792bb734f"
   },
   {
    "path": "ui/words.js",
    "sha256": "b75e874a34a3aafc453f145db800cdba40f2f1dd27acd64e205248c8d0232b39"
+  },
+  {
+   "path": "addon/background.js",
+   "sha256": "4cc3d047d272113ed7ebc68d83096e7de4a7484f99a31df0d259d7cf0fc45808"
+  },
+  {
+   "path": "addon/blocked.css",
+   "sha256": "4d7a65dfc4524c3c6db4696250648ea54d835d2685cc3a2d7ae58a80412856db"
+  },
+  {
+   "path": "addon/blocked.html",
+   "sha256": "c56ba0d1f9eb92b9fcfd38ab9199f5b20109a467d3ffec9e76d6cf725b8a97a0"
+  },
+  {
+   "path": "addon/blocked.js",
+   "sha256": "07b8c61fa5d74a6a554054fbb889e2753cd797d9097bb719c573af1ffdf64997"
+  },
+  {
+   "path": "addon/manifest.json",
+   "sha256": "bbf49d424fb948dcfed507b5480f5a19047f3230c675aa656093ab645053bf00"
   },
   {
    "path": "node_modules/ws/LICENSE",

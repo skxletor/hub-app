@@ -51,6 +51,9 @@ function drawToday(t) {
     keep('per-day', s.perDay); keep('every', s.every); keep('sites', s.sites.join('\n')); keep('apps', s.apps.join('\n'));
     $('popups').checked = s.popups; $('use-claude').checked = s.claude; $('block').checked = s.block;
     $('claude-state').textContent = CLAUDE[s.claude ? t.claudeState : ''] || CLAUDE.error;
+    $('addon-now').textContent = t.addon.length ? `Connected to ${t.addon.join(' and ')}.` : 'Not connected, so Hub covers websites from the outside instead. The add-on blocks them properly.';
+    $('addon-how').hidden = !!t.addon.length;
+    if (t.addon.length) $('addon-steps').hidden = true;
     $('note-now').textContent = t.note;
     $('calendar-off').hidden = !t.calendar;
 }
@@ -101,6 +104,9 @@ $('calendar-form').onsubmit = async (e) => {
     $('ics-save').textContent = 'Connect';
 };
 $('remove-calendar').onclick = () => run('removeCalendar');
+$('addon-how').onclick = () => { $('addon-steps').hidden = !$('addon-steps').hidden; };
+$('addon-address').onclick = async (e) => { await run('copyAddress'); flash(e.target, 'Copied'); };
+$('addon-folder').onclick = async (e) => { await run('copyAddonFolder'); flash(e.target, 'Copied'); };
 $('try-popup').onclick = () => run('tryPopup', null, 'every-error');
 const set = (name, value, errorAt) => run('todaySetting', { name, value }, errorAt);
 $('popups').onchange = (e) => set('popups', e.target.checked);

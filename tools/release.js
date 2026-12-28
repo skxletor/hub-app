@@ -9,7 +9,7 @@ function add(rel) {
     if (fs.statSync(full).isDirectory()) return fs.readdirSync(full).forEach((f) => add(`${rel}/${f}`));
     files.push({ path: rel, sha256: crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex') });
 }
-['main.js', 'preload.js', 'package.json', 'lib', 'ui', 'node_modules/ws'].forEach(add);
+['main.js', 'preload.js', 'package.json', 'lib', 'ui', 'addon', 'node_modules/ws'].forEach(add);
 const { version } = require('../package.json');
 fs.writeFileSync(path.join(root, 'latest.json'), JSON.stringify({ version, shell: 1, notes: process.argv[2] || '', files }, null, 1) + '\n');
 console.log(`latest.json is ready for version ${version} (${files.length} files)`);
