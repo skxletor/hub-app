@@ -1,7 +1,7 @@
 # Prints one line whenever the open windows change: each one's app, title, place on
 # the screen, and which is on top of which. It stops by itself if Hub closes.
 # Started by blocker.js, only while a timer runs.
-# Hub can ask it to tuck a window away or bring it back, by leaving a note in the file $Orders.
+# Hub can ask it to close a window (like its X button), tuck it away or bring it back, by leaving a note in the file $Orders.
 param([int]$HubId, [string]$Orders)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -25,6 +25,8 @@ public static class HubWindows {
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int GetBox(IntPtr window, int what, out Box box, int size);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int GetNumber(IntPtr window, int what, out int value, int size);
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr window, int how);
+    [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr window, uint message, IntPtr a, IntPtr b);
+    public static void Close(long window) { PostMessageW(new IntPtr(window), 0x0010, IntPtr.Zero, IntPtr.Zero); }     // the same as clicking its X
     public static void Tuck(long window) { ShowWindowAsync(new IntPtr(window), 7); }      // minimized, without jumping to another window
     public static void Bring(long window) { ShowWindowAsync(new IntPtr(window), 9); }     // back how it was
     static Dictionary<uint, string> names = new Dictionary<uint, string>();
@@ -83,7 +85,8 @@ while ($true) {
             $lines = [IO.File]::ReadAllLines($Orders)
             [IO.File]::Delete($Orders)
             foreach ($line in $lines) {
-                if ($line -match '^tuck (\d+)$') { [HubWindows]::Tuck([long]$Matches[1]) }
+                if ($line -match '^close (\d+)$') { [HubWindows]::Close([long]$Matches[1]) }
+                elseif ($line -match '^tuck (\d+)$') { [HubWindows]::Tuck([long]$Matches[1]) }
                 elseif ($line -match '^bring (\d+)$') { [HubWindows]::Bring([long]$Matches[1]) }
             }
         } catch { }     # Hub is still writing it, so look again next time

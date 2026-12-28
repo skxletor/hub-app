@@ -1,7 +1,7 @@
 {
- "version": "1.3.1",
+ "version": "1.3.2",
  "shell": 1,
- "notes": "Blocked apps get tucked away and Hub shows its own window instead. Blocked sites stay covered when you click somewhere else, your bookmarks aren't hidden anymore, and LinkedIn is blocked too.",
+ "notes": "Steam, Discord and Epic now get closed instead of minimized, and Hub only tells you once when an app keeps opening windows.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "406cd991b045eda3192e2fb8d9ff0dbb416afd5faa8e41be3d493e305c101c6a"
+   "sha256": "f53f5e9f678b30388c632284511d1a3b413391cbf2b523096dbf7045240c449c"
   },
   {
    "path": "lib/b2.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "lib/blocker.js",
-   "sha256": "27d04faaa2a86649733efaedce75381dde4e89ee57c23392a37692016ed878be"
+   "sha256": "4019aab9f67dc7d0d5bfc64dc44b9168264f742654eca30742eb3961b8199185"
   },
   {
    "path": "lib/calendar.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "dd0ce5bcf793d9d2848c4e174e5044996c9c80d49ca0db8e3d3bf3ed14a9110b"
+   "sha256": "3701bfc8a1522902d4960b97dcbf128be4128b0b38ed0b5bc79fdd177d28e448"
   },
   {
    "path": "lib/today.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "lib/windows.ps1",
-   "sha256": "68c7ba42b60503b799c3cb501b3e7522197cfa7c71357771d7ff4500b005ede1"
+   "sha256": "8b779abb81537128a3a99296a0bf7a523c2138466c80ae72e16180934d65009e"
   },
   {
    "path": "ui/app.css",
@@ -121,7 +121,7 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "ee20955173c54c6218279593f2f97cbdbae710605fefc6d5a03985391b76e90f"
+   "sha256": "c6753964ad9f3b2fd5e91fb48f5134893d32a527c50b97580d3f2c2122f213f0"
   },
   {
    "path": "ui/little.css",
