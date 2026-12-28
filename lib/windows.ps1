@@ -1,7 +1,7 @@
 # Prints one line whenever the open windows change: each one's app, title, place on
 # the screen, and which is on top of which. It stops by itself if Hub closes.
 # Started by blocker.js, only while a timer runs.
-# Hub can ask it to close a window (like its X button), tuck it away or bring it back, by leaving a note in the file $Orders.
+# Hub can ask it to close a window (like its X button), tuck it away, bring it back, or pause its video, by leaving a note in the file $Orders.
 param([int]$HubId, [string]$Orders)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -29,6 +29,7 @@ public static class HubWindows {
     public static void Close(long window) { PostMessageW(new IntPtr(window), 0x0010, IntPtr.Zero, IntPtr.Zero); }     // the same as clicking its X
     public static void Tuck(long window) { ShowWindowAsync(new IntPtr(window), 7); }      // minimized, without jumping to another window
     public static void Bring(long window) { ShowWindowAsync(new IntPtr(window), 9); }     // back how it was
+    public static string TitleOf(long window) { StringBuilder t = new StringBuilder(1024); GetWindowTextW(new IntPtr(window), t, 1024); return t.ToString(); }
     static Dictionary<uint, string> names = new Dictionary<uint, string>();
     static int turns = 0;
 
@@ -75,6 +76,31 @@ public static class HubWindows {
     }
 }
 '@
+# Pausing uses the same list as Windows' own volume popup, so it can stop one video and
+# leave music in another app alone. It pauses only what has the same name as the window.
+$script:media = $null
+$script:wait = $null
+function Wait-For($work, $kind) {
+    $task = $script:wait.MakeGenericMethod($kind).Invoke($null, @($work))
+    if (-not $task.Wait(1500)) { throw 'Windows took too long' }
+    $task.Result
+}
+function Stop-Video([long]$window) {
+    if (-not $script:media) {
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime
+        $script:wait = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+        $script:about = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType = WindowsRuntime]
+        $manager = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+        $script:media = Wait-For ($manager::RequestAsync()) $manager
+    }
+    $title = [HubWindows]::TitleOf($window) -replace '\s+', ' '
+    foreach ($s in $script:media.GetSessions()) {
+        if ("$($s.GetPlaybackInfo().PlaybackStatus)" -ne 'Playing') { continue }
+        $name = ("$((Wait-For ($s.TryGetMediaPropertiesAsync()) $script:about).Title)" -replace '\s+', ' ').Trim()
+        if ($name -and $title.IndexOf($name, [StringComparison]::OrdinalIgnoreCase) -ge 0) { [void](Wait-For ($s.TryPauseAsync()) ([bool])) }
+    }
+}
+$told = $false
 $last = ''
 $turn = 0
 while ($true) {
@@ -88,6 +114,10 @@ while ($true) {
                 if ($line -match '^close (\d+)$') { [HubWindows]::Close([long]$Matches[1]) }
                 elseif ($line -match '^tuck (\d+)$') { [HubWindows]::Tuck([long]$Matches[1]) }
                 elseif ($line -match '^bring (\d+)$') { [HubWindows]::Bring([long]$Matches[1]) }
+                elseif ($line -match '^pause (\d+)$') {
+                    try { Stop-Video ([long]$Matches[1]) }
+                    catch { if (-not $told) { $told = $true; [Console]::Out.WriteLine((ConvertTo-Json -Compress @{ problem = "Couldn't pause a covered video: $($_.Exception.Message)" })); [Console]::Out.Flush() } }
+                }
             }
         } catch { }     # Hub is still writing it, so look again next time
     }
