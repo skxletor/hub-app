@@ -1,7 +1,7 @@
 {
- "version": "1.2.2",
+ "version": "1.2.3",
  "shell": 1,
- "notes": "Fixes opening SolidWorks parts, and shows what SolidWorks said if it fails.",
+ "notes": "Fixes talking to SolidWorks, so 3D views of parts can be made.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "c23de807581250ffc56793e7312acc48d89e8b5e5bd12c63113e54ecece10c5d"
+   "sha256": "84d7dd5be0f42da7429c6577d5d862a7a27201b8ea46f997e922de94a5b492dd"
   },
   {
    "path": "lib/b2.js",
@@ -41,11 +41,11 @@
   },
   {
    "path": "lib/solidworks.js",
-   "sha256": "66c13072a1552d5b9c306517b085f290271143d87c1b14c1e625a6915e063013"
+   "sha256": "308182944846d73f7d54006525699cf825f84f6bde9dfdd79446ce8dd8ee1561"
   },
   {
    "path": "lib/solidworks.ps1",
-   "sha256": "757b4787b27be86989a17779ac4564ac75a1ecea7fdcd7fd1c1f26542f1f0373"
+   "sha256": "d228f3b3c850dbe2c6a4859e09d79b7f41a3df2685e6352c696223e3792dfe4b"
   },
   {
    "path": "lib/update.js",

@@ -30,7 +30,10 @@ test('an open SolidWorks is never touched; a missing or stuck one is handled', a
     t = await setup('ghosthang'); t.s.startWait = 4000; fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /hidden SolidWorks is stuck/); assert.equal(t.log(), '');
     // either way of opening works on its own, and if neither does, SolidWorks' own words are shown
     t = await setup('oldway'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.equal(t.s.state('a.SLDPRT').state, 'ready', t.s.state('a.SLDPRT').why);
-    t = await setup('noway'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /couldn't open.*said:.*way 1.*way 2.*TYPEMISMATCH/);
+    t = await setup('noway'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /couldn't open.*said:.*GetOpenDocSpec: Element not found.*OpenDoc6: Type mismatch/);
+    // a hidden one that won't say whether it has files open is left alone; a busy one is asked again
+    t = await setup('ghostmute'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /hidden SolidWorks is stuck/); assert.equal(t.log(), '');
+    t = await setup('busy'); const said = []; t.s.on('note', (n) => said.push(n)); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.equal(t.s.state('a.SLDPRT').state, 'ready'); assert.deepEqual(said, ['Started SolidWorks 34.1.0']);
     // ours is cleaned up if it won't quit
     t = await setup('lingers'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.equal(t.s.state('a.SLDPRT').state, 'ready'); assert.match(t.log(), /exit[^]*stopped 999999/);
     t = await setup('broken'); fs.writeFileSync(t.root + '/a.SLDPRT', 'x'); await t.s.ask('a.SLDPRT'); await t.idle(); assert.match(t.s.state('a.SLDPRT').why, /didn't start/);
