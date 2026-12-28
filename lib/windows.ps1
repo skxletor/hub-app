@@ -1,7 +1,7 @@
 # Prints one line whenever the open windows change: each one's app, title, place on
 # the screen, and which is on top of which. It stops by itself if Hub closes.
 # Started by blocker.js, only while a timer runs.
-# Hub can ask it to close a window (like its X button), tuck it away, bring it back, pause its video, or mute its app, by leaving a note in the file $Orders.
+# Hub can ask it to close a window (like its X button), tuck it away, pause its video, or mute its app, by leaving a note in the file $Orders.
 param([int]$HubId, [string]$Orders)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -38,7 +38,6 @@ public static class HubWindows {
     [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr window, uint message, IntPtr a, IntPtr b);
     public static void Close(long window) { PostMessageW(new IntPtr(window), 0x0010, IntPtr.Zero, IntPtr.Zero); }     // the same as clicking its X
     public static void Tuck(long window) { ShowWindowAsync(new IntPtr(window), 7); }      // minimized, without jumping to another window
-    public static void Bring(long window) { ShowWindowAsync(new IntPtr(window), 9); }     // back how it was
     public static string TitleOf(long window) { StringBuilder t = new StringBuilder(1024); GetWindowTextW(new IntPtr(window), t, 1024); return t.ToString(); }
     static HashSet<string> muted = new HashSet<string>();       // apps Hub muted, so it knows which to turn back on
     static HashSet<string> leave = new HashSet<string>();       // apps that were already muted by you
@@ -165,7 +164,6 @@ while ($true) {
             foreach ($line in $lines) {
                 if ($line -match '^close (\d+)$') { [HubWindows]::Close([long]$Matches[1]) }
                 elseif ($line -match '^tuck (\d+)$') { [HubWindows]::Tuck([long]$Matches[1]) }
-                elseif ($line -match '^bring (\d+)$') { [HubWindows]::Bring([long]$Matches[1]) }
                 elseif ($line -match '^pause (\d+)$') {
                     try { Stop-Video ([long]$Matches[1]) }
                     catch { Say-Problem "Couldn't pause a covered video: $($_.Exception.Message)" }

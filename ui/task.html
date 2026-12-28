@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'">
+    <title>Hub</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="task-page">
+    <main>
+        <p class="soft" id="where"></p>
+        <h1 id="name"></h1>
+        <p id="summary"></p>
+        <div class="buttons" id="actions"><button class="main" id="start"></button><button id="done">Done</button><button id="today">Do today</button></div>
+        <p class="error" id="error" role="alert"></p>
+        <section id="steps-part"><div class="head"><h2>Steps</h2><button id="again">Redo</button></div><ul id="steps"></ul><p class="soft" id="steps-note"></p></section>
+        <section id="prompts-part" hidden><h2>Ask Claude</h2><div id="prompts"></div></section>
+        <section id="about-part" hidden><h2>From your list and calendar</h2><p id="about"></p></section>
+        <section><h2><label for="mine">My notes</label></h2><textarea id="mine" rows="8" placeholder="Links, topics, anything. Claude reads this when you press Redo."></textarea></section>
+    </main>
+    <script src="task.js"></script>
+</body>
+</html>

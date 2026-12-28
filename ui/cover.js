@@ -9,11 +9,10 @@ $('back').onclick = () => hub.call('closeCard');
 if (card) addEventListener('keydown', (e) => { if (e.key === 'Escape') hub.call('closeCard'); });
 function tick() {
     if (!t.timer) return;
-    const s = Math.max(0, Math.ceil((t.timer.ends - Date.now()) / 1000));
+    const s = Math.max(0, Math.ceil((t.timer.ends - (t.timer.paused || Date.now())) / 1000));
     $('clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
-function draw(next) { t = { ...next, blocked: next.blocked || t.blocked }; if (t.blocked) $('what').textContent = `${t.blocked.replace('RobloxPlayer', 'Roblox')} can wait`; if (t.timer) $('doing').textContent = t.timer.short; tick(); }
-$('let-in').onclick = () => hub.call('letIn', t.blocked);
+function draw(next) { t = { ...next, blocked: next.blocked || t.blocked }; if (t.blocked) $('what').textContent = `${t.blocked.replace('RobloxPlayer', 'Roblox')} can wait`; if (t.timer) $('doing').textContent = t.timer.paused ? `${t.timer.short} (paused)` : t.timer.short; tick(); }
 setInterval(tick, 250);
 hub.onStatus((s) => draw(s.today));
 hub.call('today').then((s) => draw(s.today));

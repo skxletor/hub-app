@@ -24,3 +24,9 @@ button.main { background: #fff; color: #1a2b45; } button.main:hover { background
 .cover #doing { font-size: 17px; font-weight: 600; }
 .cover .line { justify-content: center; margin-top: 22px; }
 .cover .soft { color: #cdd7e6; margin: 6px 0 0; }
+#morning, #win { padding: 18px 20px 20px; } .hello { font: 500 21px/1.25 "Outfit", sans-serif; } .popup .soft { color: #cdd7e6; }
+#list { margin: 14px 0 0; padding: 0; list-style: none; } #list li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.16); } #list li span:first-child { font-weight: 600; } #list .soft { white-space: nowrap; }
+#idea { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+#win-bar { width: 100%; height: 8px; margin-top: 12px; accent-color: #fff; }
+#list li { cursor: pointer; } #list li:hover span:first-child { text-decoration: underline; }
+#timer { display: flex; align-items: center; padding-right: 8px; } #open-timer { flex: 1; min-width: 0; } #pause { min-height: 30px; flex: none; }

@@ -31,15 +31,19 @@
                 <p class="big clock" id="now-clock"></p>
                 <p id="now-task"></p>
                 <p id="now-step"></p>
-                <div class="line"><button id="now-done">Finished it</button><button id="now-worked">Got somewhere</button><button id="now-more">10 more minutes</button><button id="now-stop">Stop the timer</button></div>
+                <div class="line"><button id="now-done">Finished it</button><button id="now-worked">Got somewhere</button><button id="now-pause"></button><button id="now-more">10 more minutes</button><button id="now-stop">End timer</button></div>
                 <p class="error" id="now-error" role="alert"></p>
             </section>
+            <div id="score" class="score"><progress id="goal-bar" max="1" value="0" aria-label="Today's goal"></progress><p id="goal-text"></p><p id="streak-text"></p><p id="level-text"></p></div>
+            <p id="all-done" class="big" hidden>That's everything for today. Go do something fun.</p>
             <ul id="picks"></ul>
             <p class="error" id="picks-error" role="alert"></p>
             <p class="soft" id="claude-note"></p>
+            <div id="ideas-part"><div class="head"><h2>Ideas from Claude</h2><button id="more-ideas">Think again</button></div><ul id="ideas"></ul><p class="error" id="ideas-error" role="alert"></p></div>
             <div id="calendar-part">
                 <h2>On your calendar</h2>
                 <ul id="agenda" class="plain"></ul>
+                <div id="calendar-notes" hidden><h2>Notes from your calendar</h2><ul id="calendar-notes-list" class="plain"></ul></div>
                 <form id="calendar-form">
                     <p>Connect Google Calendar so Hub knows your deadlines and when you're busy. It can look, but not change anything.</p>
                     <ol class="how">
@@ -54,6 +58,22 @@
             </div>
             <details id="rest"><summary>Everything else on your list</summary><div id="rest-list"></div></details>
         </div>
+    </main>
+
+    <main id="page-progress" hidden>
+        <div class="top"><h1>Progress</h1></div>
+        <div class="stats">
+            <div><p class="number" id="p-level"></p><progress id="p-level-bar" max="1" value="0" aria-label="Progress to the next level"></progress><p class="soft" id="p-level-text"></p></div>
+            <div><p class="number" id="p-streak"></p><p class="soft" id="p-streak-text"></p></div>
+            <div><p class="number" id="p-today"></p><progress id="p-today-bar" max="1" value="0" aria-label="Today's goal"></progress><p class="soft" id="p-today-text"></p></div>
+        </div>
+        <div class="head"><h2 id="month"></h2><div class="buttons"><button id="month-back" aria-label="Month before">&lsaquo;</button><button id="month-next" aria-label="Month after">&rsaquo;</button></div></div>
+        <div id="days"></div>
+        <p class="legend soft"><span>Less</span><i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i><span>More</span></p>
+        <h2 id="day-title"></h2>
+        <ul id="day-list" class="plain"></ul>
+        <h2 class="group">Last 7 days</h2>
+        <ul id="week"></ul>
     </main>
 
     <main id="page-files">
@@ -144,10 +164,14 @@
         <div id="today-settings" hidden>
             <h2 class="group">Today</h2>
             <form id="per-day-form" class="setting"><label for="per-day"><b>Tasks a day</b>You get fewer when your calendar is packed.</label><div class="line"><input class="short" id="per-day" type="number" min="1" max="10" step="1"><button>Save</button></div><p class="error" id="per-day-error" role="alert"></p></form>
+            <form id="goal-form" class="setting"><label for="goal"><b>Daily goal (minutes)</b>How much focused time makes a good day.</label><div class="line"><input class="short" id="goal" type="number" min="10" max="960" step="5"><button>Save</button></div><p class="error" id="goal-error" role="alert"></p></form>
+            <label class="switch"><input type="checkbox" id="greet"> <span><b>Show my day when I first open my laptop</b>Once a day, in the corner.</span></label>
+            <div class="setting"><p>See what it looks like.</p><button id="try-greeting">Show me</button><p class="error" id="greeting-error" role="alert"></p></div>
             <label class="switch"><input type="checkbox" id="popups"> <span><b>Pop up in the corner</b>Offers your next task when nothing's on your calendar. Close it 3 times and it stays quiet until tomorrow.</span></label>
             <form id="every-form" class="setting"><label for="every"><b>Minutes between popups</b></label><div class="line"><button type="button" id="try-popup">Show me one</button><input class="short" id="every" type="number" min="15" max="480" step="5"><button>Save</button></div><p class="error" id="every-error" role="alert"></p></form>
             <label class="switch"><input type="checkbox" id="use-claude"> <span><b>Let Claude set the timers</b><span id="claude-state"></span></span></label>
-            <label class="switch"><input type="checkbox" id="block"> <span><b>Block sites and apps during a timer</b>Sites get swapped for a "can wait" page, Steam and Discord get closed, and games get minimized. You can still get through if a task needs one.</span></label>
+            <label class="switch"><input type="checkbox" id="suggest"> <span><b>Let Claude come up with ideas</b>Once a day, from your list and what's on your calendar.</span></label>
+            <label class="switch"><input type="checkbox" id="block"> <span><b>Block sites and apps during a timer</b>Sites get swapped for a "can wait" page, Steam and Discord get closed, and games get minimized. The only way through is ending the timer, and then it doesn't count.</span></label>
             <div class="setting" id="addon"><p><b>Browser add-on</b><span id="addon-now"></span></p><button id="addon-how">Set it up</button>
                 <ol class="how" id="addon-steps" hidden>
                     <li>Copy this and open it in your browser's address bar: <b>opera://extensions</b> <button id="addon-address">Copy</button></li>
@@ -155,7 +179,7 @@
                     <li>Copy the add-on's folder. <button id="addon-folder">Copy folder</button></li>
                     <li>Click <b>Load unpacked</b>, paste that into the <b>Folder</b> box, and pick it. This page says Connected when it works.</li>
                 </ol></div>
-            <form id="block-form" class="setting"><div class="two"><label for="sites"><b>Sites</b><textarea id="sites" rows="7" spellcheck="false"></textarea></label><label for="apps"><b>Apps</b><textarea id="apps" rows="7" spellcheck="false"></textarea></label></div><button>Save lists</button></form>
+            <form id="block-form" class="setting"><div class="two"><label for="sites"><b>Sites</b><textarea id="sites" rows="7" spellcheck="false"></textarea></label><label for="apps"><b>Apps</b><textarea id="apps" rows="7" spellcheck="false"></textarea></label></div><button id="save-lists">Save lists</button><p class="error" id="block-error" role="alert"></p></form>
             <div class="setting"><p><b>Todo note</b><span id="note-now"></span></p><button id="change-note">Change</button><p class="error" id="change-note-error" role="alert"></p></div>
             <div class="setting" id="calendar-off"><p><b>Calendar</b>Connected with your secret address.</p><button id="remove-calendar">Disconnect</button></div>
             <h2 class="group">Hub and Files</h2>
@@ -183,5 +207,6 @@
     <script src="words.js"></script>
     <script src="app.js"></script>
     <script src="today.js"></script>
+    <script src="progress.js"></script>
 </body>
 </html>

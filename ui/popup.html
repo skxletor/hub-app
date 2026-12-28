@@ -8,7 +8,15 @@
 </head>
 <body class="popup">
     <div id="box">
-        <div id="timer" hidden><button id="open-timer" title="Open Hub"><span id="clock"></span><span id="doing"></span></button></div>
+        <div id="timer" hidden><button id="open-timer" title="Open Hub"><span id="clock"></span><span id="doing"></span></button><button id="pause"></button></div>
+        <div id="morning" hidden>
+            <div class="row"><p class="hello" id="hello"></p><button class="x" id="close-morning" aria-label="Close">&times;</button></div>
+            <p class="soft" id="day-line"></p>
+            <ol id="list"></ol>
+            <div id="idea" hidden><p><span class="soft">Idea: </span><span id="idea-text"></span></p><button id="idea-add">Add it</button></div>
+            <div class="line"><button class="main" id="morning-start"></button><button id="morning-open">See my day</button></div>
+        </div>
+        <div id="win" hidden><p class="hello" id="win-title"></p><p class="soft" id="win-text"></p><progress id="win-bar" max="1" value="0" aria-label="Today's goal"></progress></div>
         <div id="ask" hidden>
             <div class="row"><p id="ask-title"></p><button class="x" id="close" aria-label="Not now">&times;</button></div>
             <p id="ask-step"></p>

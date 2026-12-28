@@ -1,11 +1,12 @@
 // The app's window. Adding a feature means adding a page here and a line to PAGES.
 const $ = (id) => document.getElementById(id);
-const PAGES = [['today', 'Today'], ['files', 'Files'], ['settings', 'Settings']];
+const PAGES = [['today', 'Today'], ['progress', 'Progress'], ['files', 'Files'], ['settings', 'Settings']];
 let s = null, updateError = '', changing = false, connectedOnce = false;
 
 function go(page) {
     for (const [id] of PAGES) $(`page-${id}`).hidden = id !== page;
     for (const b of $('nav').children) b.toggleAttribute('aria-current', b.dataset.page === page);
+    if (page === 'progress') drawProgress();
 }
 for (const [id, name] of PAGES) {
     const b = Object.assign(document.createElement('button'), { textContent: name, onclick: () => go(id) });

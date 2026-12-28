@@ -14,7 +14,7 @@ function siteOf(address, s) {
     try { u = new URL(address); } catch { return null; }
     const host = u.hostname.replace(/\.$/, ''), on = (d) => host === d || host.endsWith(`.${d}`);
     if (!/^https?:$/.test(u.protocol) || FINE.some(on)) return null;
-    return s.sites.find((x) => !s.allowed.includes(x.name) && x.domains.some(on)) || null;
+    return s.sites.find((x) => x.domains.some(on)) || null;
 }
 async function check(tab, address) {
     const site = address && siteOf(address, await getState());
@@ -38,14 +38,6 @@ function connect() {
 
 chrome.webNavigation.onBeforeNavigate.addListener((d) => { connect(); if (d.frameId === 0 && d.documentLifecycle !== 'prerender') check(d.tabId, d.url); });
 chrome.tabs.onUpdated.addListener((id, change) => { if (change.url) check(id, change.url); });
-chrome.runtime.onMessage.addListener((m, _, reply) => {
-    (async () => {
-        const s = await getState();
-        if (m.letIn && s.on && !s.allowed.includes(m.letIn)) { s.allowed.push(m.letIn); await setState(s); if (socket && socket.readyState === 1) socket.send(JSON.stringify({ letIn: m.letIn })); }
-        reply({});
-    })();
-    return true;
-});
 // Browsers put add-ons to sleep, so this checks in again every half minute.
 chrome.alarms.create('hub', { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener(connect);

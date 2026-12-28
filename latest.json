@@ -1,7 +1,7 @@
 {
- "version": "1.4.0",
+ "version": "1.5.0",
  "shell": 1,
- "notes": "A browser add-on that swaps blocked sites for a \"can wait\" page. Set it up once in Settings, under Browser add-on.",
+ "notes": "Your day in the corner when you first open your laptop, a window for each task, ideas from Claude, a Progress page with levels and streaks, pausing, and no way around blocked sites and apps.",
  "files": [
   {
    "path": "main.js",
@@ -13,11 +13,11 @@
   },
   {
    "path": "package.json",
-   "sha256": "3393e4b9276f5379279cff59b53aa4b17804d1d9cda000802a0af45a04ccc11b"
+   "sha256": "ba8afbc2df62c60ac5da0d68bd083a9a6fb5bc4177567977eaeea4b242f7ef63"
   },
   {
    "path": "lib/addon.js",
-   "sha256": "db4e90f5bd8c5c5805fa1203cf580273ccdc954142a8260e6c0619552c5541c5"
+   "sha256": "cb506053c92b68c2409e8675fab1333582f22814948a33ec2426f7627a473117"
   },
   {
    "path": "lib/b2.js",
@@ -29,15 +29,15 @@
   },
   {
    "path": "lib/blocker.js",
-   "sha256": "3d2d42b9366792881af24f52bbc5f3347276987c78926f471f4295ae9f072966"
+   "sha256": "69100d821b23a90dd2721e7a49e9c9e6e7cbfcf73a3a182e1169115304b9119e"
   },
   {
    "path": "lib/calendar.js",
-   "sha256": "943987c856da35a14989fbca246730ae1e5994eed777ad13eb8880ee71e86fcc"
+   "sha256": "2c511d637b3d1f9213828c71daa7e1615261820a6792e99562dfc71f7cf7ac17"
   },
   {
    "path": "lib/claude.js",
-   "sha256": "f2adb14806bef0372a2091ae061e3be78564adeef1f47ca1baf9bc980612fabb"
+   "sha256": "9d395d063a50a12ba08019092e4f63682c32c7ec5ad61dc091cecf749d6c81ee"
   },
   {
    "path": "lib/copies.js",
@@ -50,6 +50,10 @@
   {
    "path": "lib/link.js",
    "sha256": "d67e4927a0323f6a6dc1f11620690da48323340f5ce5822112a91925afb9d5b4"
+  },
+  {
+   "path": "lib/progress.js",
+   "sha256": "50c1429107e6293405a041706ac29b48d8be2ed885ab68989f6671bc9497a705"
   },
   {
    "path": "lib/protocol.js",
@@ -65,11 +69,11 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "5fa9d19058bf2e16ede8fcfca68714962e805084408d00150fc87fc797550114"
+   "sha256": "216433b3fcb17ed6d6e793eb75a00585f8a69f146feea62be35bc1236b0fb438"
   },
   {
    "path": "lib/today.js",
-   "sha256": "6f47c7124b757ff5c044b994a3ee627742978a52d28dc4a73d2b9c242e07973d"
+   "sha256": "6c6a62769c37e4fdf59343e92191063466011993eaee20f0a6b41be5c35176f8"
   },
   {
    "path": "lib/todo.js",
@@ -93,23 +97,23 @@
   },
   {
    "path": "lib/windows.ps1",
-   "sha256": "70b5a5d8c1f338e19074f7de39ec42fe9d3331bc9ed38d9052f32ee60f79a25c"
+   "sha256": "208b5d7861008a9fc23c8dbfc14ac55986dc62ca7906373418036b92afa285bd"
   },
   {
    "path": "ui/app.css",
-   "sha256": "4e24c1062a40af1997a987af714d14e96e7b265a12948927d86b4838cc3c0f0f"
+   "sha256": "327417641d5b88d63a445fbb203bc69117b5fdd2939d2b5f2f328e983ac0f0c7"
   },
   {
    "path": "ui/app.js",
-   "sha256": "d6ee1a7b75b81ac6f027c7d2f5321bfb1846f0baa8b045e6037eabd96dd5f42a"
+   "sha256": "8d4737ce694bcdb13bb6ca5dc68b58565d39d58c85004e8efc3b57e60c5292de"
   },
   {
    "path": "ui/cover.html",
-   "sha256": "fca99655f6771c409bb77fede356120633ffc882a6d3a7d7afc5ac2fd63c95bf"
+   "sha256": "624dfb971d06d936ddc50d55cdd732d482ee6c4c3649aed29d48ac7036e8d3e0"
   },
   {
    "path": "ui/cover.js",
-   "sha256": "16ba72d680eaa1356133da40ec2cab0b4c7f26acc8800b502714003f15b5531d"
+   "sha256": "c2ee469b08b1ac740f438b3cc35a3891e49984f0bb43b7549d0328629a1cced4"
   },
   {
    "path": "ui/fonts/Outfit-VariableFont_wght.ttf",
@@ -125,23 +129,35 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "bc97278118b87b49a32a893fa4c9f91a2abf4914510c2440f6ca4aa7bd3ab4b6"
+   "sha256": "39affd7fb17946a94f63a2c37e3ccf26a28c586b6fd82d124111053d29a4a1ad"
   },
   {
    "path": "ui/little.css",
-   "sha256": "87435f4c6ff01f9015de7de8c6919f771b09509155ad929ba6230822aa1d5a55"
+   "sha256": "3c9281a7014eb864fbebf6327a8989e7b61de8ef06fda18b8fff61b5790f90ab"
   },
   {
    "path": "ui/popup.html",
-   "sha256": "86220a2100c164d14903ab539dfecf0762bed1b6881cdb2058798a7cb1897e9f"
+   "sha256": "dab4bea0426cdee0b1758a259de2ad03e440535162a3b520e0f0ad744d9cd496"
   },
   {
    "path": "ui/popup.js",
-   "sha256": "f85d343c6b644e533574e3524923d4844c29fbc4f0af610882b44702ea73cb28"
+   "sha256": "eeed24917f8a18e9603f3179af0e8bcf1f447562eb21afb653f3921a97e41bf7"
+  },
+  {
+   "path": "ui/progress.js",
+   "sha256": "e5e4d778941b644afa924d148e238abd0036dcf1a715f99321f2147263696163"
+  },
+  {
+   "path": "ui/task.html",
+   "sha256": "18a628a5806ed58f9e863405958cd486658722f3683d4e2e77db7fd56df378ae"
+  },
+  {
+   "path": "ui/task.js",
+   "sha256": "c9b419dd01a14219639db960fb3b4ee21692f37a49174c6819486cac6cbab925"
   },
   {
    "path": "ui/today.js",
-   "sha256": "46041a5c8d22eed0ce02235b2d0d44a5409e8f56f4ed7b1e327f94e792bb734f"
+   "sha256": "044540336cd2451630d658aa10d4f298bcef6cd8e84f6599d6117ed46383b81e"
   },
   {
    "path": "ui/words.js",
@@ -149,23 +165,23 @@
   },
   {
    "path": "addon/background.js",
-   "sha256": "4cc3d047d272113ed7ebc68d83096e7de4a7484f99a31df0d259d7cf0fc45808"
+   "sha256": "903e2a804f19e585d94be439ff6b6f6025bab235f90c4591ea80da7c3263231b"
   },
   {
    "path": "addon/blocked.css",
-   "sha256": "4d7a65dfc4524c3c6db4696250648ea54d835d2685cc3a2d7ae58a80412856db"
+   "sha256": "45996264dfad2dd9833bf7996bc48a247ef0a74ed3b506ac5c586237b9856da7"
   },
   {
    "path": "addon/blocked.html",
-   "sha256": "c56ba0d1f9eb92b9fcfd38ab9199f5b20109a467d3ffec9e76d6cf725b8a97a0"
+   "sha256": "495275e5a4395174fbd230f5aa4c404c7dba084d2f8c02604df9c883d6843e7c"
   },
   {
    "path": "addon/blocked.js",
-   "sha256": "07b8c61fa5d74a6a554054fbb889e2753cd797d9097bb719c573af1ffdf64997"
+   "sha256": "cf90c43481b2fa7649db2d42a6ae08dd7ad07bad01dd0cee09bdd168f53bbf97"
   },
   {
    "path": "addon/manifest.json",
-   "sha256": "bbf49d424fb948dcfed507b5480f5a19047f3230c675aa656093ab645053bf00"
+   "sha256": "258e565197d3361fed7d36582156b831633bf1f2459385b225dbec5ea08b5169"
   },
   {
    "path": "node_modules/ws/LICENSE",

@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Hub",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "Swaps blocked sites for a \"can wait\" page while a Hub timer runs.",
     "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlz5F1Cmcf8WP8XfjBOs0ApN9i/wVMmQSrIqE9gDEtQBfTWbSW1swsClzgE3+IYvcCZW6UaxnV0BLOv2wd9F7JTHkIwNkDkr2c/W7ZtgG8Zh9EvJOrIMywOJjDEPEjIavE2itdp3fxmy+J72Kb9i9S05kr9wbjsWpz9Nt4VrjdzT3K7VdpTdvEoer8AH98Pu/EHQxVo93JgU4AWAtQnpqVQJ+hqwUcejhBvut+gIKX9Vy/RVWMAhwOn8Z1g9iwSYx6Cw6z3ylIK14IHGwyxJuTPCKPUX77FsoxJ3FAL15eoEgJ95hN8s1xepqq5vFTqv5PZPbYKXQekPObtvg2rhyswIDAQAB",
     "minimum_chrome_version": "116",
