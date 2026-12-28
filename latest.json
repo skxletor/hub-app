@@ -33,11 +33,11 @@
   },
   {
    "path": "lib/calendar.js",
-   "sha256": "2c511d637b3d1f9213828c71daa7e1615261820a6792e99562dfc71f7cf7ac17"
+   "sha256": "aaa342d73a900fac510e6caddb940b3bc7a0bf89c28501a66807e5112d377cee"
   },
   {
    "path": "lib/claude.js",
-   "sha256": "9d395d063a50a12ba08019092e4f63682c32c7ec5ad61dc091cecf749d6c81ee"
+   "sha256": "9730a2e6c26eb45ad469b2ada28bfae526da2e59fce26e54e206e3943750028b"
   },
   {
    "path": "lib/copies.js",
