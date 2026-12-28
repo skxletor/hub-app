@@ -1,7 +1,7 @@
 {
  "version": "1.3.1",
  "shell": 1,
- "notes": "The cover no longer hides your bookmarks bar.",
+ "notes": "Blocked sites stay covered when you click somewhere else, and the cover no longer hides your bookmarks bar.",
  "files": [
   {
    "path": "main.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "lib/blocker.js",
-   "sha256": "f5d2b35770b096582266b6f89370b1f750519dcd12b1a365a9d03b5c4d821857"
+   "sha256": "b79e57f456bc2176bc7164e34cd95470b0ac89f98053283c4aeb8af9d7c81b60"
   },
   {
    "path": "lib/calendar.js",
@@ -42,10 +42,6 @@
   {
    "path": "lib/folder.js",
    "sha256": "9996dad84b627709f58cda2363262d5668937b8047e9eae273a6f8d859d3103f"
-  },
-  {
-   "path": "lib/front-window.ps1",
-   "sha256": "1be3838830b1512e1d22ef37489bb5760cffee778565ac82b04f685a1b2fa0d3"
   },
   {
    "path": "lib/link.js",
@@ -65,7 +61,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "b2002c541d53a24ae13f3bf42fe58cf53b58c95fdc3787261982247bd1b1bb63"
+   "sha256": "4b15be7cc00c5be5e39362acf52348f2bf50e4adce082e4e72dbcc9817eebbca"
   },
   {
    "path": "lib/today.js",
@@ -92,6 +88,10 @@
    "sha256": "88472279547f9323a859a5a388f6b201afece2532dce49d43220328b017613da"
   },
   {
+   "path": "lib/windows.ps1",
+   "sha256": "cc1b20ecb40b488d9483917ee5e1990ca801bc57ab1bf86688a0dab963310c51"
+  },
+  {
    "path": "ui/app.css",
    "sha256": "95ef74329bf15cc9e85daefd5c605e333348a4f8f8ac2980ff82dac32fa0fa83"
   },
@@ -105,7 +105,7 @@
   },
   {
    "path": "ui/cover.js",
-   "sha256": "0b0c7d487d350c21670eb68f922bfa5b8a7d86aa23cc2f52194084e2f80a7325"
+   "sha256": "73fb4b23038280db94bbd2e9facb190bbd0d2219f62e9a8ae95df5dfe7fe682f"
   },
   {
    "path": "ui/fonts/Outfit-VariableFont_wght.ttf",
