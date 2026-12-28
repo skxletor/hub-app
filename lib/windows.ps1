@@ -1,7 +1,7 @@
 # Prints one line whenever the open windows change: each one's app, title, place on
 # the screen, and which is on top of which. It stops by itself if Hub closes.
 # Started by blocker.js, only while a timer runs.
-# Hub can ask it to close a window (like its X button), tuck it away, bring it back, or pause its video, by leaving a note in the file $Orders.
+# Hub can ask it to close a window (like its X button), tuck it away, bring it back, pause its video, or mute its app, by leaving a note in the file $Orders.
 param([int]$HubId, [string]$Orders)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -12,6 +12,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+// Windows' volume mixer. The empty V... lines are parts of it Hub doesn't use, which still have to be counted.
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MixerStart { }
+[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IMixer { [PreserveSig] int EnumAudioEndpoints(int flow, int state, out ISpeakers all); }
+[ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISpeakers { [PreserveSig] int GetCount(out uint count); [PreserveSig] int Item(uint n, out ISpeaker one); }
+[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISpeaker { [PreserveSig] int Activate(ref Guid what, int how, IntPtr more, [MarshalAs(UnmanagedType.IUnknown)] out object got); }
+[ComImport, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISounds { [PreserveSig] int V1(); [PreserveSig] int V2(); [PreserveSig] int GetSessionEnumerator(out ISoundList all); }
+[ComImport, Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISoundList { [PreserveSig] int GetCount(out int count); [PreserveSig] int GetSession(int n, [MarshalAs(UnmanagedType.IUnknown)] out object one); }
+[ComImport, Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISound { [PreserveSig] int V1(); [PreserveSig] int V2(); [PreserveSig] int V3(); [PreserveSig] int V4(); [PreserveSig] int V5(); [PreserveSig] int V6(); [PreserveSig] int V7(); [PreserveSig] int V8(); [PreserveSig] int V9(); [PreserveSig] int V10(); [PreserveSig] int V11(); [PreserveSig] int GetProcessId(out uint process); }
+[ComImport, Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IVolume { [PreserveSig] int V1(); [PreserveSig] int V2(); [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool on, ref Guid who); [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool on); }
+
 public static class HubWindows {
     [StructLayout(LayoutKind.Sequential)] public struct Box { public int Left, Top, Right, Bottom; }
     public delegate bool Each(IntPtr window, IntPtr extra);
@@ -30,6 +40,42 @@ public static class HubWindows {
     public static void Tuck(long window) { ShowWindowAsync(new IntPtr(window), 7); }      // minimized, without jumping to another window
     public static void Bring(long window) { ShowWindowAsync(new IntPtr(window), 9); }     // back how it was
     public static string TitleOf(long window) { StringBuilder t = new StringBuilder(1024); GetWindowTextW(new IntPtr(window), t, 1024); return t.ToString(); }
+    static HashSet<string> muted = new HashSet<string>();       // apps Hub muted, so it knows which to turn back on
+    static HashSet<string> leave = new HashSet<string>();       // apps that were already muted by you
+    // Goes through everything that's in the volume mixer for one app, on every speaker and headset.
+    static bool SetApp(string app, bool on, bool look) {
+        bool was = false; Guid none = Guid.Empty; Guid sounds = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
+        ISpeakers speakers; uint many;
+        if (((IMixer)(new MixerStart())).EnumAudioEndpoints(0, 1, out speakers) != 0 || speakers.GetCount(out many) != 0) throw new Exception("no speakers");
+        for (uint i = 0; i < many; i++) {
+            ISpeaker speaker; object got; ISoundList list; int count;
+            if (speakers.Item(i, out speaker) != 0 || speaker.Activate(ref sounds, 23, IntPtr.Zero, out got) != 0) continue;
+            if (((ISounds)got).GetSessionEnumerator(out list) != 0 || list.GetCount(out count) != 0) continue;
+            for (int n = 0; n < count; n++) {
+                object one; uint id;
+                if (list.GetSession(n, out one) != 0) continue;
+                ((ISound)one).GetProcessId(out id);
+                if (id == 0 || !String.Equals(App(id), app, StringComparison.OrdinalIgnoreCase)) continue;
+                bool now; ((IVolume)one).GetMute(out now);
+                if (now) was = true;
+                if (!look && now != on) ((IVolume)one).SetMute(on, ref none);
+            }
+        }
+        return was;
+    }
+    public static void Mute(long window) {
+        uint id; GetWindowThreadProcessId(new IntPtr(window), out id);
+        string app = App(id);
+        if (app == "" || leave.Contains(app)) return;
+        if (!muted.Contains(app)) { if (SetApp(app, true, true)) { leave.Add(app); return; } muted.Add(app); }
+        SetApp(app, true, false);
+    }
+    // Turns the sound back on for every app Hub muted, or one by name.
+    public static void Sound(string app) {
+        if (app != "") muted.Add(app);
+        foreach (string a in new List<string>(muted)) SetApp(a, false, false);
+        muted.Clear(); leave.Clear();
+    }
     static Dictionary<uint, string> names = new Dictionary<uint, string>();
     static int turns = 0;
 
@@ -101,11 +147,17 @@ function Stop-Video([long]$window) {
     }
 }
 $told = $false
+function Say-Problem([string]$what) { if (-not $script:told) { $script:told = $true; [Console]::Out.WriteLine((ConvertTo-Json -Compress @{ problem = $what })); [Console]::Out.Flush() } }
+function Leave-Now {
+    try { [HubWindows]::Sound('') } catch { }
+    if ($Orders) { Remove-Item -LiteralPath ([IO.Path]::GetDirectoryName($Orders)) -Recurse -Force -ErrorAction SilentlyContinue }
+    exit
+}
 $last = ''
 $turn = 0
 while ($true) {
     $turn++
-    if ($turn % 20 -eq 0 -and -not (Get-Process -Id $HubId -ErrorAction SilentlyContinue)) { exit }
+    if ($turn % 20 -eq 0 -and -not (Get-Process -Id $HubId -ErrorAction SilentlyContinue)) { Leave-Now }
     if ($Orders -and [IO.File]::Exists($Orders)) {
         try {
             $lines = [IO.File]::ReadAllLines($Orders)
@@ -116,8 +168,11 @@ while ($true) {
                 elseif ($line -match '^bring (\d+)$') { [HubWindows]::Bring([long]$Matches[1]) }
                 elseif ($line -match '^pause (\d+)$') {
                     try { Stop-Video ([long]$Matches[1]) }
-                    catch { if (-not $told) { $told = $true; [Console]::Out.WriteLine((ConvertTo-Json -Compress @{ problem = "Couldn't pause a covered video: $($_.Exception.Message)" })); [Console]::Out.Flush() } }
+                    catch { Say-Problem "Couldn't pause a covered video: $($_.Exception.Message)" }
                 }
+                elseif ($line -match '^mute (\d+)$') { try { [HubWindows]::Mute([long]$Matches[1]) } catch { Say-Problem "Couldn't mute a covered site: $($_.Exception.Message)" } }
+                elseif ($line -match '^sound ?([\w.-]*)$') { try { [HubWindows]::Sound($Matches[1]) } catch { Say-Problem "Couldn't turn the sound back on: $($_.Exception.Message)" } }
+                elseif ($line -eq 'quit') { Leave-Now }
             }
         } catch { }     # Hub is still writing it, so look again next time
     }
