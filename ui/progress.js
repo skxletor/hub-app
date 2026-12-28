@@ -9,7 +9,7 @@ async function drawProgress() {
     $('p-level-bar').value = p.into / p.need;
     $('p-level-text').textContent = `${p.need - p.into} points to level ${p.level + 1}`;
     $('p-streak').textContent = `${p.streak} day${p.streak === 1 ? '' : 's'}`;
-    $('p-streak-text').textContent = p.streak ? 'in a row. Missing one day is fine, two resets it.' : '10 minutes starts a streak.';
+    $('p-streak-text').textContent = p.streak ? 'in a row. Weekends off are free. Missing one weekday is fine, two in a row resets it.' : '10 minutes starts a streak.';
     $('p-today').textContent = span(p.today);
     $('p-today-bar').value = Math.min(1, p.today / p.goal);
     $('p-today-text').textContent = `of your ${span(p.goal)} goal today`;

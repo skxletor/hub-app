@@ -53,7 +53,7 @@
   },
   {
    "path": "lib/progress.js",
-   "sha256": "50c1429107e6293405a041706ac29b48d8be2ed885ab68989f6671bc9497a705"
+   "sha256": "7c8bd8a7334bed941bcd3160525054e2a9f1f2f4197b430eb971f155c0ac1f65"
   },
   {
    "path": "lib/protocol.js",
@@ -145,7 +145,7 @@
   },
   {
    "path": "ui/progress.js",
-   "sha256": "e5e4d778941b644afa924d148e238abd0036dcf1a715f99321f2147263696163"
+   "sha256": "bd6c1a919685117d0d6c0297b589274b797aac6c7955cdc2e6f8a3bb937a4d3b"
   },
   {
    "path": "ui/task.html",
