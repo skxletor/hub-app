@@ -53,6 +53,7 @@ public static class HubSolid {
     }
     public static int OpenFiles() { return Convert.ToInt32(Do(sw, "GetDocumentCount")); }
     public static void Hide() { Set(sw, "Visible", false); Set(sw, "UserControl", false); }
+    public static void Keep() { Set(sw, "UserControl", true); }
     public static string Version() { return Convert.ToString(Do(sw, "RevisionNumber")); }
     public static bool Ready() { return Convert.ToBoolean(Get(sw, "StartupProcessCompleted")); }
     public static void Exit() { Do(sw, "ExitApp"); }
@@ -110,6 +111,7 @@ foreach ($p in $running) { if ([long]$p.MainWindowHandle -ne 0) { Say 'BUSY'; ex
 $borrowed = $running.Count -gt 0
 if ($borrowed) { Say 'BORROW' }
 $mine = 0
+$taken = $false
 
 if (-not (Get-Command Find-SolidWorks -CommandType Function -ErrorAction SilentlyContinue)) {
     function Find-SolidWorks { [Type]::GetTypeFromProgID('SldWorks.Application') }
@@ -139,10 +141,21 @@ try {
             $bad = [HubSolid]::Convert3D([string]$job.in, [int]$job.type, [string]$job.out)
             if ($bad) { Say "FAIL $i $bad $([HubSolid]::Code) $([HubSolid]::Why)" } else { Say "OK $i" }
         } catch { Say "FAIL $i error $($_.Exception.Message)" }
+        # If that file crashed SolidWorks, stop here. Hub starts a new one for the rest.
+        if ($mine -and -not (Get-Process -Id $mine -ErrorAction SilentlyContinue)) { $mine = 0; Say 'NOTE it closed by itself'; exit 5 }
+    }
+    if ($mine) {
+        # Our files are all closed. If something is open in a window anyway, you
+        # opened it while this was running, so leave SolidWorks to you.
+        $now = Get-Process -Id $mine -ErrorAction SilentlyContinue
+        if ($now -and [long]$now.MainWindowHandle -ne 0) {
+            try { $taken = [HubSolid]::OpenFiles() -gt 0 } catch { }
+            if ($taken) { Say 'TAKEN'; $mine = 0; try { [HubSolid]::Keep() } catch { } }
+        }
     }
     Say 'DONE'
 } finally {
-    if (-not $borrowed) { try { [HubSolid]::Exit() } catch { } }
+    if (-not $borrowed -and -not $taken) { try { [HubSolid]::Exit() } catch { } }
     try { [HubSolid]::Release() } catch { }
     if ($mine) {
         # SolidWorks sometimes says goodbye but keeps running unseen. Don't leave it behind.

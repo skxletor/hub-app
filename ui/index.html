@@ -104,7 +104,8 @@
         <h1>Settings</h1>
         <label class="switch"><input type="checkbox" id="start-up"> <span><b>Start with Windows</b>Hub opens quietly by the clock when you log in.</span></label>
         <label class="switch"><input type="checkbox" id="keep-awake"> <span><b>Keep this PC awake</b>Stops it from falling asleep on its own while sharing. Closing the lid still puts it to sleep, and it uses more battery.</span></label>
-        <label class="switch" id="views-row" hidden><input type="checkbox" id="auto-views"> <span><b>Make 3D views of SolidWorks files automatically</b>Runs SolidWorks in the background while you're away and plugged in. It never touches a SolidWorks window you have open. When this is off, you can still make one from your website.</span></label>
+        <label class="switch" id="views-row" hidden><input type="checkbox" id="auto-views"> <span><b>Make 3D views of SolidWorks files automatically</b>Runs SolidWorks in the background once you haven't touched this PC for 2 minutes, while it's plugged in and SolidWorks is closed.</span></label>
+        <div class="setting" id="views-now" hidden><p><b id="views-title"></b><span id="views-text"></span></p><button id="make-views">Make them now</button><p class="error" id="views-error" role="alert"></p></div>
         <form id="cap-form" class="setting">
             <label for="cap"><b>Monthly data limit (GB)</b>Render's free plan includes 5 GB a month, so 4 leaves some room.</label>
             <div class="line"><input id="cap" type="number" min="0.5" max="1000" step="0.5"><button>Save limit</button></div>

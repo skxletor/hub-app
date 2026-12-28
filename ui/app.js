@@ -62,6 +62,7 @@ function draw(next) {
     $('keep-awake').checked = s.keepAwake;
     $('views-row').hidden = !s.solidworks;
     $('auto-views').checked = s.autoViews;
+    drawViews();
     if (document.activeElement !== $('cap')) $('cap').value = s.capGB;
     $('version').textContent = `Version ${s.version}`;
     $('update').hidden = !s.update;
@@ -71,6 +72,19 @@ function draw(next) {
         $('update-go').disabled = !!s.updating;
         $('update-go').textContent = s.updating || 'Update now';
     }
+}
+
+// How many 3D views are left to make, and what it's waiting for.
+const VIEWS_WAIT = { off: 'They get made when you open them on your website, or all at once with this button.', battery: "Hub starts when this PC is plugged in and you're away.", using: "Hub starts once you haven't touched this PC for 2 minutes.", open: 'SolidWorks is open, so Hub is waiting until you close it.', hold: 'SolidWorks had trouble starting, so Hub will try again within half an hour.' };
+function drawViews() {
+    const v = s.views, files = (n) => `${n} SolidWorks file${n === 1 ? '' : 's'}`;
+    $('views-now').hidden = !v;
+    if (!v) return;
+    const bad = v.failed ? `${files(v.failed)} couldn't be made. Recent activity on the Files page says why.` : '';
+    $('views-title').textContent = v.making ? `Making 3D views, ${v.left} left` : v.left ? `${files(v.left)} without a 3D view` : v.failed ? 'Almost every 3D view is ready' : 'Every 3D view is ready';
+    $('views-text').textContent = [v.making ? 'You can keep using this PC. Leave SolidWorks closed until this is done.' : v.left ? VIEWS_WAIT[v.why] || '' : '', bad].filter(Boolean).join(' ');
+    $('make-views').hidden = v.making || !(v.left || v.failed);
+    $('make-views').textContent = v.left ? 'Make them now' : 'Try again';
 }
 
 // The "When this PC is off" part.
@@ -137,6 +151,7 @@ $('pause').onclick = () => run('pause', !s.paused);
 $('start-up').onchange = (e) => run('startUp', e.target.checked);
 $('keep-awake').onchange = (e) => run('keepAwake', e.target.checked);
 $('auto-views').onchange = (e) => run('autoViews', e.target.checked);
+$('make-views').onclick = () => run('makeViews', null, 'views-error');
 $('cap-form').onsubmit = async (e) => { e.preventDefault(); const r = await run('cap', $('cap').value, 'cap-note'); if (!r.error) flash(e.target.querySelector('button'), 'Saved'); };
 $('new-key').onclick = async () => { const r = await run('newKey'); if (r.error === undefined && !s.paused) flash($('new-key'), 'Done'); };
 $('update-go').onclick = async () => { updateError = ''; const r = await run('installUpdate'); updateError = r.error || ''; draw(s); };

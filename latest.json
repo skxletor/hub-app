@@ -1,11 +1,11 @@
 {
- "version": "1.2.3",
+ "version": "1.2.4",
  "shell": 1,
- "notes": "Fixes talking to SolidWorks, so 3D views of parts can be made.",
+ "notes": "Makes 3D views of all your SolidWorks files by itself, shows how many are left, and adds a Make them now button.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "d267359f7b8429f561ab78df141df83da749eab1dbc5fbca87caf46c87dbd7ba"
+   "sha256": "4d845e9768c07f9c197f6a795c88ec7154878aab5ddc71bf867bb0e4881c3f75"
   },
   {
    "path": "preload.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "84d7dd5be0f42da7429c6577d5d862a7a27201b8ea46f997e922de94a5b492dd"
+   "sha256": "c877f6f110fead5e49e4dec7c24d3e30244404c43a97b846e21599f15834e1a5"
   },
   {
    "path": "lib/b2.js",
@@ -41,15 +41,19 @@
   },
   {
    "path": "lib/solidworks.js",
-   "sha256": "308182944846d73f7d54006525699cf825f84f6bde9dfdd79446ce8dd8ee1561"
+   "sha256": "795a36649663295f714d633829d6808c0f5bc2397d11b3a87aad091af94f7d39"
   },
   {
    "path": "lib/solidworks.ps1",
-   "sha256": "d228f3b3c850dbe2c6a4859e09d79b7f41a3df2685e6352c696223e3792dfe4b"
+   "sha256": "5000545eb4d84e69cb49b53937550c530c3c5e86083d61038050f95a122612cd"
   },
   {
    "path": "lib/update.js",
    "sha256": "5729237531747dc53178824e80be25c83b47ab328713d05f365c440e4d550b25"
+  },
+  {
+   "path": "lib/views.js",
+   "sha256": "88472279547f9323a859a5a388f6b201afece2532dce49d43220328b017613da"
   },
   {
    "path": "ui/app.css",
@@ -57,7 +61,7 @@
   },
   {
    "path": "ui/app.js",
-   "sha256": "2d8fa0cc6ce6c61f2b31076e2bea74207e584a726413a8ee3ffc59f18a61dcc2"
+   "sha256": "c6d0dc43b97d8c69ff537205e622c26c52bf48e703635b9954892f526c46f593"
   },
   {
    "path": "ui/fonts/Outfit-VariableFont_wght.ttf",
@@ -73,7 +77,7 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "faf07a7845ec1bfac2543ae291b06708d4c91412f56d3dda8feb534a5791f3a7"
+   "sha256": "53c176c28489f7551bbdae75e61849a34fb65761454c143e684f1fa1087fe463"
   },
   {
    "path": "ui/words.js",

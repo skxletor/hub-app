@@ -11,6 +11,7 @@ const update = require('./lib/update');
 const { Copies } = require('./lib/copies');
 const backblaze = require('./lib/backblaze');
 const { SolidWorks } = require('./lib/solidworks');
+const { Views } = require('./lib/views');
 
 const SERVER = process.env.HUB_SERVER || 'wss://login-node-tcxf.onrender.com/hub/device';
 const RENDER_PAGE = 'https://dashboard.render.com';
@@ -19,7 +20,7 @@ const ICON = path.join(__dirname, 'ui', 'icon.png');
 const ITERATIONS = 600000;
 const GB = 1e9;
 
-let win, tray, link, copies, solidworks, haveSolidWorks = false, setupNotes = null, awake, found = null, quitting = false, problem = '', updating = '';
+let win, tray, link, copies, solidworks, views, haveSolidWorks = false, setupNotes = null, awake, found = null, quitting = false, problem = '', updating = '';
 const activity = [];
 
 // ---- Settings (saved in the app data folder) ----
@@ -50,7 +51,7 @@ const meter = {
 
 function log(text) {
     activity.unshift({ text, time: Date.now() });
-    activity.length = Math.min(activity.length, 60);
+    activity.length = Math.min(activity.length, 150);
     statusSoon();
 }
 
@@ -58,7 +59,7 @@ function log(text) {
 async function startFiles() {
     if (link) { link.stop(); link = null; }
     if (copies) { copies.stop(); copies = null; }
-    if (solidworks) { solidworks.stop(); solidworks = null; }
+    if (solidworks) { views.stop(); solidworks.stop(); solidworks = views = null; }
     problem = '';
     const master = reveal(settings.master), hubKey = reveal(settings.hubKey);
     if (settings.root && settings.master && !(master && hubKey)) problem = 'keys';
@@ -105,14 +106,13 @@ function startSolidWorks(folder) {
         statusSoon();
     });
     solidworks.on('note', log);
+    views = new Views({ solidworks, wait: viewsWait });
+    views.on('change', statusSoon);
     solidworks.on('problem', (e) => { console.error(e); log(`SolidWorks said: ${String(e.message).slice(0, 300)}`); });
 }
-// Catches up on its own, but only when nobody is using the PC and it's plugged in.
-async function catchUpViews() {
-    if (!settings.autoViews || !solidworks || solidworks.busy || powerMonitor.getSystemIdleTime() < 300 || powerMonitor.isOnBatteryPower()) return;
-    if (await solidworks.isOpen()) return;
-    for (const p of await solidworks.missing()) await solidworks.ask(p).catch(() => {});
-}
+// By itself, Hub only makes them when nobody is using the PC and it's plugged in.
+const viewsWait = () => !settings.autoViews ? 'off' : powerMonitor.isOnBatteryPower() ? 'battery' : powerMonitor.getSystemIdleTime() < 120 ? 'using' : '';
+const catchUpViews = () => views && views.go().catch((e) => console.error(e));
 function stayAwake() {
     const want = settings.keepAwake && !settings.paused && !!settings.root;
     if (want && awake === undefined) awake = powerSaveBlocker.start('prevent-app-suspension');
@@ -127,7 +127,7 @@ function status() {
         root: settings.root, hasPassword: !!settings.master, paused: settings.paused, startUp: settings.startUp, keepAwake: settings.keepAwake,
         capGB: settings.capGB, usedGB: settings.used / GB, state: link ? link.state : 'off', detail: link ? link.detail : '', problem,
         visitors: link ? link.count() : 0, activity,
-        solidworks: haveSolidWorks, autoViews: settings.autoViews,
+        solidworks: haveSolidWorks, autoViews: settings.autoViews, views: views ? views.status : null,
         copies: settings.b2 ? { ...(copies ? copies.status : { state: 'off' }), skipped: copies ? copies.status.skipped.slice(0, 20) : [], usedGB: copies ? copies.status.used / GB : 0, capGB: settings.copyGB, stars: settings.stars, notes: setupNotes } : null,
         update: found && { version: found.version, notes: found.notes, needsDownload: found.needsDownload }, updating,
     };
@@ -244,7 +244,13 @@ const calls = {
     openFolder: () => settings.root && shell.openPath(settings.root),
     retry: () => (link ? link.reconnectNow() : startFiles()),
     async pause(on) { settings.paused = !!on; saveSettings(); log(on ? 'Sharing paused' : 'Sharing resumed'); await startFiles(); },
-    autoViews(on) { settings.autoViews = !!on; saveSettings(); statusSoon(); },
+    async autoViews(on) { settings.autoViews = !!on; saveSettings(); statusSoon(); catchUpViews(); },
+    async makeViews() {
+        if (!views) return {};
+        if (await solidworks.isOpen()) return { error: 'SolidWorks is open. Close it, then try again.' };
+        views.go(true).catch((e) => console.error(e));
+        return {};
+    },
     startUp(on) { settings.startUp = !!on; saveSettings(); applyStartUp(); statusSoon(); },
     keepAwake(on) { settings.keepAwake = !!on; saveSettings(); stayAwake(); statusSoon(); },
     cap(gb) { const n = Number(gb); if (!(n >= 0.5 && n <= 1000)) return { error: 'Pick a number from 0.5 to 1000.' }; settings.capGB = n; saveSettings(); statusSoon(); return {}; },
@@ -286,7 +292,7 @@ function restart() {
     saveSettings();
     if (link) link.stop();
     if (copies) copies.stop();
-    if (solidworks) solidworks.stop();
+    if (solidworks) { views.stop(); solidworks.stop(); }
     global.hub.healthy();
     app.relaunch();
     app.exit(0);
@@ -319,7 +325,7 @@ else {
     app.setAppUserModelId('com.justinprichardson.hub');
     app.on('second-instance', show);
     app.on('window-all-closed', () => {});
-    app.on('before-quit', () => { quitting = true; if (link) link.stop(); if (copies) copies.stop(); if (solidworks) solidworks.stop(); saveSettings(); global.hub.healthy(); });
+    app.on('before-quit', () => { quitting = true; if (link) link.stop(); if (copies) copies.stop(); if (solidworks) { views.stop(); solidworks.stop(); } saveSettings(); global.hub.healthy(); });
     app.whenReady().then(async () => {
         if (process.env.HUB_DATA && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);     // testing only
         Menu.setApplicationMenu(null);
@@ -337,7 +343,8 @@ else {
         powerMonitor.on('resume', () => { if (link) { if (link.ws) link.ws.terminate(); setTimeout(() => link && link.reconnectNow(), 2000); } if (copies) copies.soon(5000); });
         haveSolidWorks = await SolidWorks.installed();
         await startFiles();
-        setInterval(() => catchUpViews().catch(() => {}), 10 * 60 * 1000);
+        catchUpViews();
+        setInterval(catchUpViews, 60 * 1000);
         if (settings.b2) calls.checkBackblaze().catch(() => {});
         setTimeout(() => global.hub.healthy(), 10000);
         setTimeout(lookForUpdate, 5000);
