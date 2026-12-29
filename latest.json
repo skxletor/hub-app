@@ -1,11 +1,11 @@
 {
- "version": "1.7.1",
+ "version": "1.7.2",
  "shell": 1,
- "notes": "Hub opens about a quarter bigger, and remembers the size you leave it at.",
+ "notes": "Fixes Hub going back to version 1.1.0 after you click its icon a few times.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "b65669a110aff950dc862c1f7772ba56499f311f27df467e256b0264041225b2"
+   "sha256": "d527faa148df53bcd8ecdaf9e5d0399488334cbf0c285eb69466e6f906df1f2a"
   },
   {
    "path": "preload.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "3e2726cedc9053a8c476e5032620ca559e12dc7a0649b565bd4b60edfd7d426f"
+   "sha256": "b72c57301f3377541b7a25f35e0327be707bd2d1a621dab6cb11adbb3f61dafe"
   },
   {
    "path": "lib/addon.js",
@@ -66,6 +66,10 @@
   {
    "path": "lib/solidworks.ps1",
    "sha256": "5000545eb4d84e69cb49b53937550c530c3c5e86083d61038050f95a122612cd"
+  },
+  {
+   "path": "lib/startup.js",
+   "sha256": "a902bae898a5661dc252f359c00457e0496051a9d0b9eb241a7fe1083dc29ab7"
   },
   {
    "path": "lib/today-windows.js",

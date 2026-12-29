@@ -24,6 +24,8 @@ const GB = 1e9;
 let win, tray, link, copies, solidworks, views, today, haveSolidWorks = false, setupNotes = null, awake, found = null, quitting = false, problem = '', updating = '';
 const activity = [];
 
+const startup = require('./lib/startup')(global.hub);
+
 // ---- Settings (saved in the app data folder) ----
 const settingsFile = path.join(app.getPath('userData'), 'settings.json');
 const settings = { root: '', salt: '', master: '', hubKey: '', paused: false, startUp: true, keepAwake: false, capGB: 4, month: '', used: 0, toldTray: false,
@@ -303,7 +305,7 @@ function restart() {
     if (copies) copies.stop();
     if (solidworks) { views.stop(); solidworks.stop(); }
     if (today) today.stop();
-    global.hub.healthy();
+    startup.healthy();
     app.relaunch();
     app.exit(0);
 }
@@ -345,12 +347,12 @@ function createWindow(visible) {
     win.loadFile(PAGE);
 }
 
-if (!app.requestSingleInstanceLock()) app.exit(0);
+if (!app.requestSingleInstanceLock()) { startup.extraCopy(); app.exit(0); }
 else {
     app.setAppUserModelId('com.justinprichardson.hub');
     app.on('second-instance', show);
     app.on('window-all-closed', () => {});
-    app.on('before-quit', () => { quitting = true; if (link) link.stop(); if (copies) copies.stop(); if (solidworks) { views.stop(); solidworks.stop(); } if (today) today.stop(); saveSettings(); global.hub.healthy(); });
+    app.on('before-quit', () => { quitting = true; if (link) link.stop(); if (copies) copies.stop(); if (solidworks) { views.stop(); solidworks.stop(); } if (today) today.stop(); saveSettings(); startup.healthy(); });
     app.whenReady().then(async () => {
         if (process.env.HUB_DATA && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);     // testing only
         Menu.setApplicationMenu(null);
@@ -376,7 +378,7 @@ else {
         catchUpViews();
         setInterval(catchUpViews, 60 * 1000);
         if (settings.b2) calls.checkBackblaze().catch(() => {});
-        setTimeout(() => global.hub.healthy(), 10000);
+        setTimeout(() => startup.healthy(), 10000);
         setTimeout(lookForUpdate, 5000);
         setInterval(lookForUpdate, 6 * 60 * 60 * 1000);
     });
