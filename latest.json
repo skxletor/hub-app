@@ -1,11 +1,11 @@
 {
- "version": "1.6.1",
+ "version": "1.7.0",
  "shell": 1,
- "notes": "The corner menu grows upward as far as your screen allows, and scrolls if there's more.",
+ "notes": "New home page: your logo, with the next task or your countdown in the middle.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "3de1ae6af732aefbab5c3fece176625325521347fc38c548f45402e3d97dcc97"
+   "sha256": "cb132f5e0f7cd93214ed4b79103d0116b9aa5b2373184bbe523c29e9f84eb208"
   },
   {
    "path": "preload.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "b2b4fc171557d74c14a271cbe35042c77d2aebc00e1c51788d0a454a823a30a4"
+   "sha256": "23cf987a52f641c834ac58fda9922a717aa94b7b9ab9987ab7e34cd638ed5420"
   },
   {
    "path": "lib/addon.js",
@@ -101,11 +101,11 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "ab930a271bd4e91b8b2ac32931c4167967f7d2d5f2b2105e64c822db7881d7b5"
+   "sha256": "c8d6443b36ff622f2ac0bdef210f952f0fb2c685926f706477366f923b01d355"
   },
   {
    "path": "ui/app.js",
-   "sha256": "20963e525442203026d28e41a841174f0e063817993c1f66b90b625b58e9b1b3"
+   "sha256": "0c4b01c127b53c59093050db002c3ede45dcf387920fefdc3bdad6674eb36eb7"
   },
   {
    "path": "ui/cover.html",
@@ -124,12 +124,16 @@
    "sha256": "697a7905c71f7c61d071648bc73449541796af865b51c86a672795f3b452b142"
   },
   {
+   "path": "ui/home.js",
+   "sha256": "b1a83f215787163da6a3b33dd4f2ce9d0af0bbe926134c4d362427666a201b78"
+  },
+  {
    "path": "ui/icon.png",
    "sha256": "78d4d44ff9d3e04f0209b038c058f5cdab9b50a41a77726636d8fa6c43254afe"
   },
   {
    "path": "ui/index.html",
-   "sha256": "e562ded280d62993d310646fb847a4c466e6ed6b5923a9f3d48c6a945b787d1b"
+   "sha256": "de54bfdc84503859123bb40c52ff754d0da5dd8227d87bc23bb73b99abb9324c"
   },
   {
    "path": "ui/little.css",
@@ -153,7 +157,7 @@
   },
   {
    "path": "ui/today.js",
-   "sha256": "178d2734c584985dba0e51e83d77c2773052cdcb419d14c7008e7dffd4faba27"
+   "sha256": "bef821b98740db8edc2271ac84342737ff0cb80e129f765ebd06db4792a39709"
   },
   {
    "path": "ui/words.js",

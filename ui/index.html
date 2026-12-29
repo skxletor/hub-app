@@ -7,15 +7,29 @@
     <link rel="stylesheet" href="app.css">
 </head>
 <body>
-    <aside>
-        <p class="brand">Hub</p>
-        <nav id="nav"></nav>
-        <div id="update" hidden>
-            <p id="update-text"></p>
-            <button id="update-go">Update now</button>
+    <main id="page-home">
+        <div id="brand"><h1>Hub</h1><p id="home-date"></p></div>
+        <div id="update" hidden><button id="update-go">Update now</button><p id="update-text"></p></div>
+        <div id="wheel">
+            <svg id="spokes" viewBox="0 0 640 610" aria-hidden="true"><path d="M320 326V76M320 326L115 467M320 326L525 467"/></svg>
+            <button class="node" id="to-today" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6l1.6 1.6L8 4.6M3.5 13l1.6 1.6L8 11.6M12 6.2h8.5M12 13.2h8.5M12 20h8.5"/><circle cx="5.6" cy="20" r="1.1"/></svg></button>
+            <div class="label" id="label-today"><h2>Today</h2><p id="home-today"></p></div>
+            <button class="node" id="to-progress" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6M9.3 20V10M14.6 20v-8M20 20V4"/></svg></button>
+            <div class="label" id="label-progress"><h2>Progress</h2><p id="home-progress"></p></div>
+            <button class="node" id="to-files" aria-label="Files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5v-13h6l2.2 2.6H21v10.4z"/></svg></button>
+            <div class="label" id="label-files"><h2>Files</h2><p id="home-files"></p></div>
+            <div id="center">
+                <svg id="ring" viewBox="0 0 270 270" aria-hidden="true"><circle class="track" cx="135" cy="135" r="126"/><circle id="ring-left" cx="135" cy="135" r="126" pathLength="100"/></svg>
+                <button id="c-name" class="link"></button>
+                <p id="c-step"></p>
+                <p id="c-big"></p>
+                <button id="c-go"></button>
+                <button id="c-more" class="link"></button>
+                <p class="error" id="c-error" role="alert"></p>
+            </div>
         </div>
-        <p id="version"></p>
-    </aside>
+        <button id="to-settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg></button>
+    </main>
 
     <main id="page-today" hidden>
         <div class="top"><h1>Today</h1><p id="today-date" class="soft"></p></div>
@@ -76,9 +90,9 @@
         <ul id="week"></ul>
     </main>
 
-    <main id="page-files">
+    <main id="page-files" hidden>
         <div id="setup">
-            <h1>Set up Files</h1>
+            <div class="top"><h1>Set up Files</h1></div>
             <p class="lead">Three steps, then you can open this folder from your website.</p>
             <ol class="steps">
                 <li id="step-folder">
@@ -160,7 +174,7 @@
     </main>
 
     <main id="page-settings" hidden>
-        <h1>Settings</h1>
+        <div class="top"><h1>Settings</h1></div>
         <div id="today-settings" hidden>
             <h2 class="group">Today</h2>
             <form id="per-day-form" class="setting"><label for="per-day"><b>Tasks a day</b>You get fewer when your calendar is packed.</label><div class="line"><input class="short" id="per-day" type="number" min="1" max="10" step="1"><button>Save</button></div><p class="error" id="per-day-error" role="alert"></p></form>
@@ -201,7 +215,7 @@
             <p class="error" id="copy-note" role="status"></p>
         </form>
         <div class="setting" id="b2-off" hidden><p><b>Online copies</b>Turning this off deletes the copies in Backblaze. Your real files stay.</p><button id="disconnect-b2">Turn off</button><p class="error" id="b2-off-error" role="alert"></p></div>
-        <div class="setting"><p><b>Updates</b><span id="update-note">Hub checks by itself every few hours.</span></p><button id="check-update">Check now</button></div>
+        <div class="setting"><p><b id="version"></b><span id="update-note">Hub checks for updates by itself every few hours.</span></p><button id="check-update">Check now</button></div>
     </main>
 
     <dialog id="sure" aria-labelledby="sure-title">
@@ -226,6 +240,7 @@
     <script src="words.js"></script>
     <script src="app.js"></script>
     <script src="today.js"></script>
+    <script src="home.js"></script>
     <script src="progress.js"></script>
     <script src="task.js"></script>
 </body>

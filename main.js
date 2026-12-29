@@ -316,7 +316,7 @@ function show() {
     else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 }
 function createWindow(visible) {
-    win = new BrowserWindow({ width: 940, height: 700, minWidth: 640, minHeight: 520, show: false, title: 'Hub', icon: ICON, backgroundColor: '#FCFCFC', autoHideMenuBar: true,
+    win = new BrowserWindow({ width: 1000, height: 740, minWidth: 700, minHeight: 580, show: false, title: 'Hub', icon: ICON, backgroundColor: '#23395B', autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (e) => e.preventDefault());

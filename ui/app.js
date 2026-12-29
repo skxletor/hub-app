@@ -1,18 +1,22 @@
-// The app's window. Adding a feature means adding a page here and a line to PAGES.
+// The app's window. Adding a feature means adding a page here, and a spoke on the home page (home.js).
 const $ = (id) => document.getElementById(id);
-const PAGES = [['today', 'Today'], ['progress', 'Progress'], ['files', 'Files'], ['settings', 'Settings']];
+const PAGES = ['home', 'today', 'progress', 'files', 'settings'];
 let s = null, updateError = '', changing = false, connectedOnce = false;
 
 function go(page) {
-    for (const [id] of PAGES) $(`page-${id}`).hidden = id !== page;
-    for (const b of $('nav').children) b.toggleAttribute('aria-current', b.dataset.page === page);
+    for (const id of PAGES) $(`page-${id}`).hidden = id !== page;
     if (page === 'progress') drawProgress();
 }
-for (const [id, name] of PAGES) {
-    const b = Object.assign(document.createElement('button'), { textContent: name, onclick: () => go(id) });
-    b.dataset.page = id;
-    $('nav').append(b);
+// The logo at the top of every page goes home. So do Esc and the mouse's back button.
+for (const top of document.querySelectorAll('.top')) {
+    const b = Object.assign(document.createElement('button'), { className: 'home', title: 'Home', onclick: () => go('home') });
+    b.setAttribute('aria-label', 'Home');
+    b.append(Object.assign(document.createElement('img'), { src: 'icon.png', alt: '' }));
+    top.prepend(b);
 }
+const busy = () => document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !busy()) go('home'); });
+addEventListener('mouseup', (e) => { if (e.button === 3 && !document.querySelector('dialog[open]')) go('home'); });
 
 const WHY = {
     key: ["Render doesn't know this PC yet", 'Paste the hub key into Render as HUB_KEY and save. This keeps checking by itself.'],
@@ -69,11 +73,12 @@ function draw(next) {
     $('version').textContent = `Version ${s.version}`;
     $('update').hidden = !s.update;
     if (s.update) {
-        $('update-text').textContent = updateError || (s.update.needsDownload ? `Version ${s.update.version} is out, but it needs a fresh download.` : `Version ${s.update.version} is ready. ${s.update.notes}`);
+        $('update-text').textContent = updateError || (s.update.needsDownload ? `Version ${s.update.version} is out, but it needs a fresh download.` : s.update.notes);
         $('update-go').hidden = s.update.needsDownload;
         $('update-go').disabled = !!s.updating;
-        $('update-go').textContent = s.updating || 'Update now';
+        $('update-go').textContent = s.updating || `Update to ${s.update.version}`;
     }
+    drawHome();
 }
 
 // How many 3D views are left to make, and what it's waiting for.
@@ -175,7 +180,7 @@ $('update-go').onclick = async () => { updateError = ''; const r = await run('in
 $('check-update').onclick = async () => {
     $('check-update').disabled = true;
     const r = await run('checkUpdate');
-    $('update-note').textContent = r.error || (r.found ? 'There is an update. Look at the bottom left.' : "You're on the newest version.");
+    $('update-note').textContent = r.error || (r.found ? 'There is an update. The button is on the home page.' : "You're on the newest version.");
     $('check-update').disabled = false;
 };
 $('change-password').onclick = () => { changing = true; draw(s); go('files'); $('pw').focus(); };
@@ -206,8 +211,8 @@ $('password-form').onsubmit = async (e) => {
 
 // Once every page's script is in.
 addEventListener('DOMContentLoaded', () => {
-    go('files');
+    go('home');
     hub.onStatus(draw);
     hub.onGo(go);
-    hub.call('status').then((now) => { draw(now); if (now.today && now.today.note) go('today'); });
+    hub.call('status').then(draw);
 });

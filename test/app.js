@@ -9,7 +9,7 @@ const release = (v, change) => { fs.rmSync(UP, { recursive: true, force: true })
 (async () => {
     const files = http.createServer((q, r) => fs.readFile(UP + decodeURIComponent(q.url), (e, d) => { r.writeHead(e ? 404 : 200); r.end(d); })).listen(4300);
     let srv = await server('');
-    let [app, w] = await open(); const shot = (n) => w.screenshot({ path: `${OUT}/app-${n}.png` });
+    let [app, w] = await open(); const tab = async (id) => { if (!(await w.isVisible('#page-home'))) await w.locator('.home:visible').click(); await w.click('#to-' + id); }; await tab('files'); const shot = (n) => w.screenshot({ path: `${OUT}/app-${n}.png` });
     await w.waitForSelector('text=Pick a folder to share'); await shot(1);
     const pick = (p) => app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] }); }, p);
     for (const [p, say] of [['/', 'whole drive'], [os.homedir(), 'whole user folder'], [DATA, 'private data']]) { fs.mkdirSync(p, { recursive: true }); await pick(p); await w.click('#pick'); await w.waitForSelector(`#pick-error:has-text("${say}")`); }
@@ -19,7 +19,7 @@ const release = (v, change) => { fs.rmSync(UP, { recursive: true, force: true })
     await w.click('#copy-key'); await w.waitForSelector('text=Copied'); const key = await app.evaluate(({ clipboard }) => clipboard.readText()); assert(key.length >= 40);
     const saved = fs.readFileSync(DATA + '/settings.json', 'utf8'); assert(!saved.includes(key) && !saved.includes(pw), 'secrets must not be readable');
     srv.kill(); srv = await server(key); await w.waitForSelector('#status-title:has-text("Connected")', { timeout: 40000 }); await w.waitForTimeout(400); await shot(4);
-    await w.click('text=Settings'); await shot(5); await w.fill('#cap', '6'); await w.click('text=Save limit'); await w.waitForSelector('text=Saved'); await w.click('#nav >> text=Files');
+    await tab('settings'); await shot(5); await w.fill('#cap', '6'); await w.click('text=Save limit'); await w.waitForSelector('text=Saved'); await tab('files');
     await w.click('#pause'); await w.waitForSelector('#status-title:has-text("paused")'); await w.click('#pause'); await w.waitForSelector('#status-title:has-text("Connected")');
     console.log('setup, settings, pause: ok');
     // Backblaze setup
@@ -30,11 +30,11 @@ const release = (v, change) => { fs.rmSync(UP, { recursive: true, force: true })
     for (const [id, key, say] of [['', '', 'Fill in both'], ['x', 'bad', "doesn't recognize"], ['all', 'good', 'every bucket'], ['ro', 'good', 'only read or only write']]) { await w.fill('#b2-id', id); await w.fill('#b2-key', key); await w.click('#b2-save'); await w.waitForSelector(`#b2-error:has-text("${say}")`); }
     fs.mkdirSync(ROOT + '/Classes'); fs.writeFileSync(ROOT + '/Classes/a.txt', 'hi'); await w.fill('#b2-id', 'k'); await w.fill('#b2-key', 'good'); await w.click('#b2-save'); await w.waitForSelector('text=Render needs the same Backblaze key'); await shot(8); assert(!fs.readFileSync(DATA + '/settings.json', 'utf8').includes('"good'));
     await pick(os.tmpdir()); await w.click('#star-folder'); await w.waitForSelector('text=inside your shared folder'); await pick(ROOT + '/Classes'); await w.click('#star-folder'); await w.waitForSelector('text=copied and ready'); assert((await b2.list('v1/f/')).length === 1);
-    fs.writeFileSync(ROOT + '/loose.txt', 'x'); await w.check('#everything'); await w.waitForSelector('#star-buttons', { state: 'hidden' }); for (let i = 0; (await b2.list('v1/f/')).length !== 2; i++) { assert(i < 100); await w.waitForTimeout(100); } await shot('all'); await w.click('#nav >> text=Settings'); await w.fill('#copy-cap', '50'); await w.click('#copy-form >> text=Save limit'); await w.waitForSelector('text=Saved'); await shot('limits'); await w.click('#nav >> text=Files'); await w.waitForSelector('text=of 50 GB'); await w.uncheck('#everything'); await w.click('#star-folder'); await w.waitForSelector('text=copied and ready');
+    fs.writeFileSync(ROOT + '/loose.txt', 'x'); await w.check('#everything'); await w.waitForSelector('#star-buttons', { state: 'hidden' }); for (let i = 0; (await b2.list('v1/f/')).length !== 2; i++) { assert(i < 100); await w.waitForTimeout(100); } await shot('all'); await tab('settings'); await w.fill('#copy-cap', '50'); await w.click('#copy-form >> text=Save limit'); await w.waitForSelector('text=Saved'); await shot('limits'); await tab('files'); await w.waitForSelector('text=of 50 GB'); await w.uncheck('#everything'); await w.click('#star-folder'); await w.waitForSelector('text=copied and ready');
     srv.kill(); srv = await server(key, { B2_KEY_ID: 'k', B2_APP_KEY: 'good' }); await w.click('text=Check again'); await w.waitForFunction(() => !document.querySelector('#todo li')); await w.waitForTimeout(300); await shot(9); console.log('backblaze setup, stars, missing-step hints: ok');
     // good update
     release('1.3.0', () => { const f = UP + '/ui/index.html'; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Recent activity', 'What happened lately')); });
-    await w.click('text=Settings'); await w.click('#check-update'); await w.waitForSelector('text=Version 1.3.0 is ready'); await shot(6);
+    await tab('settings'); await w.click('#check-update'); await w.waitForSelector('text=Version 1.3.0 is ready'); await shot(6);
     // a tampered file must be refused
     const js = fs.readFileSync(UP + '/main.js'); fs.appendFileSync(UP + '/main.js', '//x'); await w.click('#update-go'); await w.waitForSelector("text=didn't download"); fs.writeFileSync(UP + '/main.js', js);
     await app.evaluate(({ app }) => { app.relaunch = () => {}; }); await Promise.all([app.waitForEvent('close'), w.click('#update-go')]);

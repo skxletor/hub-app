@@ -123,6 +123,7 @@ function tickClock() {
     if (!today || !today.timer) return;
     const s = Math.max(0, Math.ceil((today.timer.ends - (today.timer.paused || Date.now())) / 1000));
     $('now-clock').textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : "Time's up";
+    tickHome();
 }
 setInterval(tickClock, 250);
 
