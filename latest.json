@@ -1,11 +1,11 @@
 {
- "version": "1.7.0",
+ "version": "1.7.1",
  "shell": 1,
- "notes": "New home page: your logo, with the next task or your countdown in the middle.",
+ "notes": "Hub opens about a quarter bigger, and remembers the size you leave it at.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "cb132f5e0f7cd93214ed4b79103d0116b9aa5b2373184bbe523c29e9f84eb208"
+   "sha256": "b65669a110aff950dc862c1f7772ba56499f311f27df467e256b0264041225b2"
   },
   {
    "path": "preload.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "23cf987a52f641c834ac58fda9922a717aa94b7b9ab9987ab7e34cd638ed5420"
+   "sha256": "3e2726cedc9053a8c476e5032620ca559e12dc7a0649b565bd4b60edfd7d426f"
   },
   {
    "path": "lib/addon.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "c8d6443b36ff622f2ac0bdef210f952f0fb2c685926f706477366f923b01d355"
+   "sha256": "f00e428daeb551f441787ed439d4f02b4b5f8dc9dc81061b624865e5d3daaf54"
   },
   {
    "path": "ui/app.js",

@@ -1,5 +1,5 @@
 // The hub app: window, tray icon, settings, and starting each feature.
-const { app, BrowserWindow, Tray, Menu, Notification, dialog, ipcMain, shell, clipboard, safeStorage, powerMonitor, powerSaveBlocker, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, dialog, ipcMain, shell, clipboard, safeStorage, powerMonitor, powerSaveBlocker, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -315,12 +315,27 @@ function show() {
     if (!win || win.isDestroyed()) createWindow(true);
     else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 }
+// 1280 by 940 the first time, or what fits. After that, whatever size you left it at.
+function windowSize() {
+    const { width: w, height: h } = screen.getPrimaryDisplay().workAreaSize, was = settings.window || {};
+    const fit = (want, least, most) => Math.min(most, Math.max(least, Math.round(want)));
+    return { width: fit(was.width || Math.min(1280, w * 0.96), 700, w), height: fit(was.height || Math.min(940, h * 0.96), 580, h) };
+}
+function rememberSize() {
+    if (!win || win.isDestroyed() || win.isMinimized()) return;
+    const { width, height } = win.getNormalBounds();
+    settings.window = { width, height, max: win.isMaximized() };
+    saveSettings();
+}
 function createWindow(visible) {
-    win = new BrowserWindow({ width: 1000, height: 740, minWidth: 700, minHeight: 580, show: false, title: 'Hub', icon: ICON, backgroundColor: '#23395B', autoHideMenuBar: true,
+    win = new BrowserWindow({ ...windowSize(), minWidth: 700, minHeight: 580, show: false, title: 'Hub', icon: ICON, backgroundColor: '#23395B', autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (e) => e.preventDefault());
-    win.once('ready-to-show', () => { if (visible) win.show(); });
+    const big = settings.window && settings.window.max;
+    win.once('ready-to-show', () => { if (visible) { if (big) win.maximize(); win.show(); } });
+    if (big && !visible) win.once('show', () => win.maximize());
+    let sizing; for (const what of ['resize', 'maximize', 'unmaximize']) win.on(what, () => { clearTimeout(sizing); sizing = setTimeout(rememberSize, 600); });
     win.on('close', (e) => {
         if (quitting) return;
         e.preventDefault();
