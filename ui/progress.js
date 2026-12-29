@@ -37,7 +37,7 @@ async function drawProgress() {
 
     const day = p.days[dayShown], [a, c, e] = dayShown.split('-').map(Number);
     $('day-title').textContent = `${new Date(a, c - 1, e).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${day && dayMinutes(day) ? `, ${span(dayMinutes(day))}` : ''}`;
-    $('day-list').replaceChildren(...(day && day.list.length ? day.list.map((s) => { const n = el('li'); n.append(el('time', `${time(s.at)}, ${s.min} min`), `${s.text}${s.how === 'done' ? ' (finished)' : ''}`); return n; }) : [el('li', 'No timers this day.')]));
+    $('day-list').replaceChildren(...(day && day.list.length ? day.list.map((s) => { const n = el('li'); n.append(el('time', `${time(s.at)}, ${s.min} min`), `${s.text}${s.how === 'done' ? ' (finished)' : s.how === 'step' ? ' (one step)' : ''}`); return n; }) : [el('li', 'No timers this day.')]));
     const most = Math.max(1, ...p.week.map((w) => w.min));
     $('week').replaceChildren(...(p.week.length ? p.week.map((w) => { const n = el('li'), bar = Object.assign(el('progress'), { max: most, value: w.min }); bar.setAttribute('aria-hidden', 'true'); n.append(el('span', w.section), bar, el('span', span(w.min), 'soft')); return n; }) : [el('li', 'Your time per section shows up here after your first timer.')]));
 }

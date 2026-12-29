@@ -30,7 +30,7 @@ function draw(next) {
         $('win-text').textContent = `${w.up || w.reached ? `+${w.points} points. ` : ''}${span(w.today)} today, goal is ${span(w.goal)}.`;
         $('win-bar').value = Math.min(1, w.today / w.goal);
     }
-    if (timer) { $('doing').textContent = timer.paused ? 'Paused' : timer.short; $('pause').textContent = timer.paused ? 'Keep going' : 'Pause'; $('pause').onclick = () => hub.call('pauseTimer', !timer.paused); $('up-title').textContent = `Time's up: ${timer.short}`; }
+    if (timer) { $('doing').textContent = timer.paused ? 'Paused' : timer.short; $('pause').textContent = timer.paused ? 'Keep going' : 'Pause'; $('pause').onclick = () => hub.call('pauseTimer', !timer.paused); $('up-title').textContent = `Time's up: ${timer.partial ? timer.step : timer.short}`; $('up-done').textContent = timer.partial ? 'Did this step' : 'Finished it'; }
     if (task) {
         $('ask-title').textContent = task.short;
         $('ask-step').textContent = task.step || (task.due ? `This one's ${task.due}.` : task.section);

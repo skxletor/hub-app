@@ -92,3 +92,9 @@ test('pausing stops the clock but not the blocking', async () => {
 test('a long "do cad today" is a task for that day and leaves the day open', async () => {
     const cad = { id: 'cad', title: 'do cad today', start: D(11, 12), end: D(11, 17), repeat: '', about: '' }, x = setup({ events: [cad] }); await x.ready(); const v = x.b.view(); assert.equal(v.picks[0].text, 'do cad today'); assert.equal(v.picks[0].due, 'due today'); assert.equal(v.picks.length, 3); assert.equal(v.agenda.length, 0); x.at(D(11, 14)); assert(x.b.shouldPopUp({ idle: 1, activeFor: 1e7 }));
 });
+test('a split up task goes one step at a time', async () => {
+    const x = setup(); await x.ready(); const p = x.b.view().picks[0], steps = () => x.b.memory.pages[p.key].steps; x.b.memory.pages[p.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] };
+    let v = x.b.view().picks[0]; assert.deepEqual([v.minutes, v.step, v.stepNow, v.steps, v.minutesLeft], [10, 'A', 1, 2, 25]); x.b.start(p.key); assert.equal(x.b.memory.timer.ends - x.b.memory.timer.started, 600000); assert(x.b.view().timer.partial); x.at(D(11, 9, 8)); await x.b.answer('done'); assert.equal(x.text(), NOTE, 'the task itself is not crossed out'); assert(steps()[0].done && !steps()[1].done); v = x.b.view().picks[0]; assert.deepEqual([v.state, v.minutes, v.stepNow], ['', 15, 2]); assert.equal(x.b.score().today, 8); assert.equal(x.b.score().points, 8);
+    x.b.start(p.key); assert(!x.b.view().timer.partial); x.at(D(11, 9, 20)); await x.b.answer('done'); assert(x.text().includes(`~~${p.text}~~`)); assert(steps()[1].done);
+    const q = x.b.view().picks[1]; x.b.memory.pages[q.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] }; x.b.start(q.key, 15, 'B'); assert.equal(x.b.memory.timer.step, 'B'); await x.b.answer('done', true); assert(x.text().includes(`~~${q.text}~~`));
+});

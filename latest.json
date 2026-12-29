@@ -1,7 +1,7 @@
 {
- "version": "1.5.0",
+ "version": "1.5.1",
  "shell": 1,
- "notes": "Your day in the corner when you first open your laptop, a window for each task, ideas from Claude, a Progress page with levels and streaks, pausing, and no way around blocked sites and apps.",
+ "notes": "Timers now go one step at a time when a task has steps, and finishing a step doesn't cross off the whole task.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "ba8afbc2df62c60ac5da0d68bd083a9a6fb5bc4177567977eaeea4b242f7ef63"
+   "sha256": "9c1c635dd619d944199f7b414ab6fbaf2f547068f9648f8c7bf86ad7ccf92ca0"
   },
   {
    "path": "lib/addon.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "lib/claude.js",
-   "sha256": "9730a2e6c26eb45ad469b2ada28bfae526da2e59fce26e54e206e3943750028b"
+   "sha256": "0c57ab7ac4ae88d2b94fa4e6bb4ff9815c0dcebfcae0dbf59bcfd8a06bec045c"
   },
   {
    "path": "lib/copies.js",
@@ -69,11 +69,11 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "216433b3fcb17ed6d6e793eb75a00585f8a69f146feea62be35bc1236b0fb438"
+   "sha256": "800627c6c42d5f92d699e8f533b193a046c52a9529a5c3caca0a7c4d07c5ee49"
   },
   {
    "path": "lib/today.js",
-   "sha256": "6c6a62769c37e4fdf59343e92191063466011993eaee20f0a6b41be5c35176f8"
+   "sha256": "75c6b8905e63da5d9730d517b9307346e8a1b6b1473acfdd5e158e473ad8124d"
   },
   {
    "path": "lib/todo.js",
@@ -141,11 +141,11 @@
   },
   {
    "path": "ui/popup.js",
-   "sha256": "eeed24917f8a18e9603f3179af0e8bcf1f447562eb21afb653f3921a97e41bf7"
+   "sha256": "e5be16a58808bfec398c65cf9010120bc7cf2f0914f222bcdca996c43634b147"
   },
   {
    "path": "ui/progress.js",
-   "sha256": "bd6c1a919685117d0d6c0297b589274b797aac6c7955cdc2e6f8a3bb937a4d3b"
+   "sha256": "f2cf81e8475f7b13913bf080a8d6874712ce8fe8e4633b8dda9de9ec41b77c31"
   },
   {
    "path": "ui/task.html",
@@ -153,11 +153,11 @@
   },
   {
    "path": "ui/task.js",
-   "sha256": "c9b419dd01a14219639db960fb3b4ee21692f37a49174c6819486cac6cbab925"
+   "sha256": "3dac5cd768d0651ec0d0a5857be3488708607477392f584c21198456cef702e9"
   },
   {
    "path": "ui/today.js",
-   "sha256": "044540336cd2451630d658aa10d4f298bcef6cd8e84f6599d6117ed46383b81e"
+   "sha256": "65c33c0636b78a3651b455364701a3393e44a72ef913ff2037f70b133fa19046"
   },
   {
    "path": "ui/words.js",

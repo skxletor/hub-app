@@ -29,13 +29,14 @@ async function draw() {
     $('where').textContent = [p.section, p.kind === 'important' ? 'important' : '', p.due, p.worked ? `${span(p.worked)} so far` : ''].filter(Boolean).join(', ');
     $('summary').textContent = p.summary;
     $('start').disabled = !!p.timer || over;
-    $('start').textContent = `Start ${p.minutes} min`;
+    $('start').textContent = left.length ? `Start ${p.steps.length > left.length ? 'the next' : 'the first'} step, ${p.minutes} min` : `Start ${p.minutes} min`;
+    $('done').textContent = left.length > 1 ? 'Whole task done' : 'Done';
     $('done').hidden = over;
     $('today').hidden = p.inToday;
     $('again').disabled = p.working;
     $('again').textContent = p.working ? 'Thinking' : p.made ? 'Redo' : 'Break it down';
     $('again').hidden = !p.claude;
-    $('steps-note').textContent = p.working ? 'Claude is breaking this down. It can take half a minute.' : p.problem ? WHY[p.problem] || WHY.error : !p.claude ? 'Turn on "Let Claude set the timers" in Settings to get steps here.' : left.length ? `About ${span(left.reduce((n, s) => n + s.minutes, 0))} left.` : p.steps.length ? 'Every step is done.' : '';
+    $('steps-note').textContent = p.working ? 'Claude is breaking this down. It can take half a minute.' : p.problem ? WHY[p.problem] || WHY.error : !p.claude ? 'Turn on "Let Claude set the timers" in Settings to get steps here.' : left.length ? `About ${span(left.reduce((n, s) => n + s.minutes, 0))} for the whole task. Each timer is one step.` : p.steps.length ? 'Every step is done.' : '';
     $('steps').replaceChildren(...p.steps.map((s, n) => {
         const li = el('li', '', s.done ? 'over' : ''), label = el('label'), box = Object.assign(el('input'), { type: 'checkbox', checked: s.done });
         box.onchange = () => run('tickStep', { key, n, on: box.checked });

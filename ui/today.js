@@ -31,7 +31,7 @@ function drawToday(t) {
     $('note-problem').textContent = t.noteProblem === 'gone' ? "Your todo note isn't where it was. Pick it again in Settings." : t.noteProblem ? "Hub can't open your todo note right now. It keeps trying." : '';
 
     $('now').hidden = !t.timer;
-    if (t.timer) { $('now-task').textContent = t.timer.text; $('now-step').textContent = t.timer.up ? 'Did you finish?' : t.timer.paused ? 'Paused. Sites and apps stay blocked.' : t.timer.step ? `Start here: ${t.timer.step}` : ''; $('now-worked').hidden = !t.timer.up; $('now-pause').hidden = $('now-stop').hidden = t.timer.up; $('now-pause').textContent = t.timer.paused ? 'Keep going' : 'Pause'; }
+    if (t.timer) { $('now-task').textContent = t.timer.text; $('now-step').textContent = t.timer.up ? (t.timer.partial ? `Did you finish this step? ${t.timer.step}` : 'Did you finish?') : t.timer.paused ? 'Paused. Sites and apps stay blocked.' : t.timer.step ? `${t.timer.part ? 'This step' : 'Start here'}: ${t.timer.step}` : ''; $('now-worked').hidden = !t.timer.up; $('now-done').textContent = t.timer.partial ? 'Finished this step' : 'Finished it'; $('now-pause').hidden = $('now-stop').hidden = t.timer.up; $('now-pause').textContent = t.timer.paused ? 'Keep going' : 'Pause'; }
     for (const id of ['block', 'sites', 'apps', 'save-lists']) $(id).disabled = !!t.timer;
     $('picks').replaceChildren(...(t.picks.length ? t.picks.filter((p) => !t.timer || t.timer.key !== p.key).map(pickRow) : [el('li', "Nothing on your list. Add something in Obsidian and it'll show up here.")]));
     $('all-done').hidden = !t.picks.length || t.picks.some((p) => !p.state);
@@ -92,7 +92,7 @@ function drawToday(t) {
 const opener = (t) => Object.assign(button(t.text, () => run('openTask', t.key, 'picks-error')), { className: 'link', title: 'Open' });
 function pickRow(p) {
     const row = el('li', '', p.state ? 'over' : ''), box = el('div', '', 'words');
-    const why = p.state === 'worked' ? 'Got somewhere. It stays on your list.' : p.state ? 'Done' : p.step ? `Start here: ${p.step}` : p.notes.join(', ');
+    const why = p.state === 'worked' ? 'Got somewhere. It stays on your list.' : p.state ? 'Done' : p.stepsLeft ? `Step ${p.stepNow} of ${p.steps}: ${p.step}` : p.step ? `Start here: ${p.step}` : p.notes.join(', ');
     const line = el('p', p.section);
     if (p.kind === 'important' && !p.state) line.append(p.section ? ', ' : '', el('b', 'important'));
     if (p.due && !p.state) line.append(p.section ? ', ' : '', el('span', p.due, p.soon ? 'soon' : ''));
@@ -100,6 +100,7 @@ function pickRow(p) {
     name.append(opener(p));
     box.append(name, line);
     if (why) box.append(el('p', why));
+    if (p.stepsLeft > 1 && !p.state) box.append(el('p', `The whole task is about ${span(p.minutesLeft)}.`));
     row.append(box);
     if (p.state) { row.append(button('Undo', () => run('undoTask', p.key, 'picks-error'))); return row; }
     const length = el('div', '', 'length'), n = el('span'), show = () => { n.textContent = `${minutes[p.key] || p.minutes} min`; };
