@@ -125,6 +125,21 @@ async function run(name, value, errorAt) {
     if (r && r.error && errorAt) $(errorAt).textContent = r.error;
     return r || {};
 }
+// Hub's own "are you sure". Gives back true or false. Clicking the background means no.
+function sure(title, text, yes, no) {
+    const box = $('sure');
+    $('sure-title').textContent = title;
+    $('sure-text').textContent = text;
+    $('sure-yes').textContent = yes;
+    $('sure-no').textContent = no;
+    box.returnValue = '';
+    $('sure-yes').onclick = () => box.close('yes');
+    $('sure-no').onclick = () => box.close();
+    box.onpointerdown = (e) => { const r = box.getBoundingClientRect(); if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close(); };
+    box.showModal();
+    $('sure-no').focus();
+    return new Promise((done) => { box.onclose = () => done(box.returnValue === 'yes'); });
+}
 function flash(button, text) { const was = button.textContent; button.textContent = text; setTimeout(() => { button.textContent = was; }, 2500); }
 
 $('pick').onclick = () => run('pickFolder', null, 'pick-error');

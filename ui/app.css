@@ -108,3 +108,4 @@ select { font: 14px "Space Grotesk", sans-serif; color: var(--text); background:
 #t-about { white-space: pre-wrap; margin: 4px 0 0; user-select: text; }
 button.link { background: none; border: 0; padding: 0; min-height: 0; font: inherit; font-weight: inherit; color: inherit; text-align: left; white-space: normal; } button.link:hover { background: none; text-decoration: underline; }
 #calendar-notes { margin-top: 18px; } #calendar-notes li { white-space: pre-wrap; }
+#sure { width: min(420px, calc(100vw - 48px)); padding: 26px 28px; border: 0; border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); } #sure::backdrop { background: rgba(10, 16, 28, 0.55); } #sure h2 { font: 500 24px/1.2 "Outfit", sans-serif; margin: 0 0 8px; } #sure p { margin: 0 0 20px; color: var(--soft); }

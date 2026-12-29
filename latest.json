@@ -1,7 +1,7 @@
 {
- "version": "1.5.3",
+ "version": "1.6.0",
  "shell": 1,
- "notes": "Finishing a step goes straight into the next one, with a separate button to stop there.",
+ "notes": "Click the corner timer for a menu, finish a step and roll into the next one, a nicer \"are you sure\", and a cleaner address for blocked pages.",
  "files": [
   {
    "path": "main.js",
@@ -13,11 +13,11 @@
   },
   {
    "path": "package.json",
-   "sha256": "6ee6b2fff2b1a41351c56e8579abb3c0f94c0f3495ef9482278b865f924f12e0"
+   "sha256": "3e0054fc8c78646a2792d92edfdccfe8c86a1211b4700e3163ccf6577556dcdb"
   },
   {
    "path": "lib/addon.js",
-   "sha256": "cb506053c92b68c2409e8675fab1333582f22814948a33ec2426f7627a473117"
+   "sha256": "8441857dddf027e429d605cac21dc29610b7cf8c3fcca4c602fa74414cb6fdc7"
   },
   {
    "path": "lib/b2.js",
@@ -69,11 +69,11 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "f315d78181e781fdbab2ec12af4bed3d029bc7461d2ccde3b493ef36da4036e3"
+   "sha256": "1e0281e01b504d621f2fc85690bcaaa5e0fe6e7a56dcdf4ac2ad3ee949103d3a"
   },
   {
    "path": "lib/today.js",
-   "sha256": "70fb02c1cfa1d9cef4ed54b79f31b3c1c36f24856b541f8b09dd3a09b1da8ad7"
+   "sha256": "297c3d69ddd13f51d94b0eceb160afd81605c667cae957859d2a3352ba2d3459"
   },
   {
    "path": "lib/todo.js",
@@ -101,11 +101,11 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "f3ea80df5528abd1b48c4110e3db34b2e6d3ea5806e60c32b35154f7f162230e"
+   "sha256": "ab930a271bd4e91b8b2ac32931c4167967f7d2d5f2b2105e64c822db7881d7b5"
   },
   {
    "path": "ui/app.js",
-   "sha256": "8d4737ce694bcdb13bb6ca5dc68b58565d39d58c85004e8efc3b57e60c5292de"
+   "sha256": "20963e525442203026d28e41a841174f0e063817993c1f66b90b625b58e9b1b3"
   },
   {
    "path": "ui/cover.html",
@@ -129,19 +129,19 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "6dae90aac4f7c82f881a4845b2c98f6b08b164fe24491276e867719f719fd489"
+   "sha256": "e562ded280d62993d310646fb847a4c466e6ed6b5923a9f3d48c6a945b787d1b"
   },
   {
    "path": "ui/little.css",
-   "sha256": "22bd0da266d620c9ca25e1a775472898b0f6b276b636b0b1ecd325610055ce6b"
+   "sha256": "dbe56e919f9d7fc904b2a452ab4061cdddac422c860bbb20f4fc1d9f9e355c28"
   },
   {
    "path": "ui/popup.html",
-   "sha256": "dfe25a28830784c79b084d53c5875dc923a8dbd4443b9bc68cffb639a9d61cfd"
+   "sha256": "f07ee8b09fe9f5ef594bd27f2d8e3a518e1df600674a2b4bd5349e9f800ee762"
   },
   {
    "path": "ui/popup.js",
-   "sha256": "02fe58a0209b821ce46169b88a4bec91f9e71074da7a930fef83115479fc34d7"
+   "sha256": "028d92049f5994bb30dd573a1b09e31f8bb97d6bc388eb93b2f7bb21f2c9e214"
   },
   {
    "path": "ui/progress.js",
@@ -153,7 +153,7 @@
   },
   {
    "path": "ui/today.js",
-   "sha256": "c2f666218aa6855dc27b3b72f17fb20ac38b821908d6ed6213ef1901af69ed14"
+   "sha256": "178d2734c584985dba0e51e83d77c2773052cdcb419d14c7008e7dffd4faba27"
   },
   {
    "path": "ui/words.js",
@@ -161,7 +161,7 @@
   },
   {
    "path": "addon/background.js",
-   "sha256": "903e2a804f19e585d94be439ff6b6f6025bab235f90c4591ea80da7c3263231b"
+   "sha256": "20dfb03b1f94c756341df943fd4590483b220341cca78f4bf20349d51f5c1cb2"
   },
   {
    "path": "addon/blocked.css",
@@ -173,11 +173,11 @@
   },
   {
    "path": "addon/blocked.js",
-   "sha256": "cf90c43481b2fa7649db2d42a6ae08dd7ad07bad01dd0cee09bdd168f53bbf97"
+   "sha256": "3f2a6c39ed741b6d2f4fac8c035c2269ffb677d52fd112b46f34c1394ea15fb9"
   },
   {
    "path": "addon/manifest.json",
-   "sha256": "258e565197d3361fed7d36582156b831633bf1f2459385b225dbec5ea08b5169"
+   "sha256": "49397dd094b5f73e34dee399b63125cb0d54654fb233c3d69be4683e9aedf472"
   },
   {
    "path": "node_modules/ws/LICENSE",

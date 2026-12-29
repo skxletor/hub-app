@@ -8,7 +8,19 @@
 </head>
 <body class="popup">
     <div id="box">
-        <div id="timer" hidden><button id="open-timer" title="Open Hub"><span id="clock"></span><span id="doing"></span></button><button id="pause"></button></div>
+        <div id="timer" hidden>
+            <div id="menu" hidden>
+                <p class="hello" id="menu-task"></p>
+                <p class="soft" id="menu-step"></p>
+                <details name="menu"><summary>Finished early</summary><div class="line wrap"><button class="main" id="early-next">Did it, next step</button><button id="early-done"></button><button id="early-whole">Whole task done</button></div></details>
+                <details name="menu"><summary>Stop early</summary><p class="soft">None of this timer's minutes will count. If you just need a break, pause it instead.</p><div class="line"><button class="end" id="early-stop">Yes, end it</button></div></details>
+                <details name="menu"><summary id="left-title">What's left</summary><ul id="left-steps"></ul><p class="soft" id="left-more" hidden>After this</p><ul id="left-tasks"></ul></details>
+                <button class="row-button" id="menu-more">10 more minutes</button>
+                <button class="row-button" id="menu-open">Open Hub</button>
+                <p class="error" id="menu-error" role="alert"></p>
+            </div>
+            <div class="bar"><button id="open-timer" aria-expanded="false" title="More"><span id="clock"></span><span id="doing"></span><span id="arrow" aria-hidden="true"></span></button><button id="pause"></button></div>
+        </div>
         <div id="morning" hidden>
             <div class="row"><p class="hello" id="hello"></p><button class="x" id="close-morning" aria-label="Close">&times;</button></div>
             <p class="soft" id="day-line"></p>

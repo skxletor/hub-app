@@ -1,5 +1,5 @@
 // Asks Hub (the app on this PC) what's blocked right now, and swaps those sites for
-// blocked.html. It never sends Hub or anyone else which pages you visit.
+// the "can wait" page. Hub hears which blocked site it was, never which page, and nobody else hears anything.
 const HUB = 'ws://127.0.0.1:47615';
 const FINE = ['music.youtube.com'];             // allowed even while the rest of the site isn't
 let socket = null;
@@ -18,7 +18,18 @@ function siteOf(address, s) {
 }
 async function check(tab, address) {
     const site = address && siteOf(address, await getState());
-    if (site) await chrome.tabs.update(tab, { url: `${chrome.runtime.getURL('blocked.html')}?${new URLSearchParams({ name: site.name, to: address })}` }).catch(() => {});
+    if (!site) return;
+    // Hub's own address looks nicer. If Hub isn't running, the add-on's copy does the same job.
+    const { page } = await getState(), up = page && socket && socket.readyState === 1;
+    const url = `${up ? `${page}/${site.name.toLowerCase().replace(/[^a-z0-9.+-]+/g, '-')}` : chrome.runtime.getURL('blocked.html')}#${new URLSearchParams({ name: site.name, to: address })}`;       // the part after # never leaves the browser
+    await chrome.tabs.update(tab, { url }).catch(() => {});
+}
+// "Back to work" on Hub's page: a page can't close its own tab, so the add-on does it.
+async function closeTab() {
+    const { page } = await getState(), [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!t || !page || !(t.url || '').startsWith(`${page}/`)) return;
+    if ((await chrome.tabs.query({ windowId: t.windowId })).length < 2) await chrome.tabs.create({ windowId: t.windowId });
+    chrome.tabs.remove(t.id);
 }
 async function checkAll() { for (const t of await chrome.tabs.query({})) await check(t.id, t.url || t.pendingUrl); }
 
@@ -27,6 +38,7 @@ function connect() {
     const mine = socket = new WebSocket(HUB);
     mine.onmessage = async (e) => {
         const s = JSON.parse(e.data);
+        if (s.close) closeTab();
         if (!s.sites) return;                   // just Hub keeping the line open
         await setState(s);
         checkAll();

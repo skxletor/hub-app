@@ -126,7 +126,10 @@ function tickClock() {
 }
 setInterval(tickClock, 250);
 
-for (const [id, what] of [['now-next', 'next'], ['now-done', 'done'], ['now-worked', 'worked'], ['now-more', 'more'], ['now-stop', 'stop']]) $(id).onclick = () => run('answer', what, 'now-error');
+for (const [id, what] of [['now-next', 'next'], ['now-done', 'done'], ['now-worked', 'worked'], ['now-more', 'more']]) $(id).onclick = () => run('answer', what, 'now-error');
+$('now-stop').onclick = async () => {
+    if (await sure('End this timer?', "None of its minutes will count. If you just need a break, pause it instead. Everything stays blocked while it's paused.", 'End it', 'Keep going')) run('answer', 'stop', 'now-error');
+};
 $('now-pause').onclick = () => run('pauseTimer', !today.timer.paused, 'now-error');
 $('pick-note').onclick = () => run('pickNote', null, 'note-error');
 $('change-note').onclick = () => run('pickNote', null, 'change-note-error');
