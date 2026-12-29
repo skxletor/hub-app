@@ -1,6 +1,6 @@
 // The little box in the corner: the countdown, "time's up", and the occasional nudge.
 const $ = (id) => document.getElementById(id);
-let t = null, opened = false, height = 0;
+let t = null, opened = false;
 const make = (tag, text, className) => { const n = document.createElement(tag); if (text) n.textContent = text; if (className) n.className = className; return n; };
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -32,7 +32,11 @@ function menu(timer) {
     $('left-more').hidden = !steps.length || !tasks.length;
     $('left-tasks').replaceChildren(...(tasks.length ? tasks.map((p) => { const n = make('li', '', 'link'); n.append(make('span', p.short), make('span', p.due || (p.stepsLeft ? span(p.minutesLeft) : `${p.minutes} min`), 'soft')); n.onclick = () => hub.call('openTask', p.key); return n; }) : steps.length ? [] : [make('li', 'This is the last one.', 'soft')]));
 }
-function size() { const h = Math.ceil($('box').getBoundingClientRect().height); if (h > 20) { height = h; hub.call('popupHeight', h); } }
+// How tall it wants to be, even when the window is still shorter than that.
+function size() {
+    const h = $('timer').hidden ? $('box').scrollHeight : $('bar').offsetHeight + (opened ? $('menu').scrollHeight + 1 : 0);
+    if (h > 20) hub.call('popupHeight', Math.ceil(h));
+}
 
 function draw(next) {
     t = next;
@@ -68,7 +72,7 @@ $('early-stop').onclick = answer('stop');
 $('menu-more').onclick = answer('more');
 $('early-whole').onclick = async () => { const r = await hub.call('finishTask', t.timer.key); $('menu-error').textContent = r.error || ''; size(); };
 $('open-timer').onclick = () => { opened = !opened; draw(t); };
-for (const d of document.querySelectorAll('details')) d.ontoggle = size;
+for (const d of document.querySelectorAll('details')) d.ontoggle = () => { size(); if (d.open) setTimeout(() => d.scrollIntoView({ block: 'nearest' }), 150); };
 $('up-next').onclick = answer('next');
 $('up-done').onclick = answer('done');
 $('up-worked').onclick = answer('worked');

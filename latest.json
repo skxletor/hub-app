@@ -1,7 +1,7 @@
 {
- "version": "1.6.0",
+ "version": "1.6.1",
  "shell": 1,
- "notes": "Click the corner timer for a menu, finish a step and roll into the next one, a nicer \"are you sure\", and a cleaner address for blocked pages.",
+ "notes": "The corner menu grows upward as far as your screen allows, and scrolls if there's more.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "3e0054fc8c78646a2792d92edfdccfe8c86a1211b4700e3163ccf6577556dcdb"
+   "sha256": "b2b4fc171557d74c14a271cbe35042c77d2aebc00e1c51788d0a454a823a30a4"
   },
   {
    "path": "lib/addon.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "1e0281e01b504d621f2fc85690bcaaa5e0fe6e7a56dcdf4ac2ad3ee949103d3a"
+   "sha256": "64c2c7f7f3ef01ad49c89162d23b92b8877429d670d34bfddff24b4dc6b48918"
   },
   {
    "path": "lib/today.js",
@@ -133,15 +133,15 @@
   },
   {
    "path": "ui/little.css",
-   "sha256": "dbe56e919f9d7fc904b2a452ab4061cdddac422c860bbb20f4fc1d9f9e355c28"
+   "sha256": "5e35fe427d46f5b37e2da571ec894c0a4172596372041cc87ec26747016b20e1"
   },
   {
    "path": "ui/popup.html",
-   "sha256": "f07ee8b09fe9f5ef594bd27f2d8e3a518e1df600674a2b4bd5349e9f800ee762"
+   "sha256": "b9b201214de9737f74a787b392e40520456808c18c582505965fe3b255c4c633"
   },
   {
    "path": "ui/popup.js",
-   "sha256": "028d92049f5994bb30dd573a1b09e31f8bb97d6bc388eb93b2f7bb21f2c9e214"
+   "sha256": "1487032b8ba23352c724be5d0a1a401e8a8e0f3d91ed1c40e2866c7ce38058f1"
   },
   {
    "path": "ui/progress.js",
