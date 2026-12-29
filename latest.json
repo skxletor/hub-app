@@ -1,7 +1,7 @@
 {
- "version": "1.5.2",
+ "version": "1.5.3",
  "shell": 1,
- "notes": "Tasks open in a panel inside Hub instead of a new window. Click the background to close it.",
+ "notes": "Finishing a step goes straight into the next one, with a separate button to stop there.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "cf2703f768c0b76f65e52133a892140254b929bc1bedee6b8271e5fcd8ced9da"
+   "sha256": "6ee6b2fff2b1a41351c56e8579abb3c0f94c0f3495ef9482278b865f924f12e0"
   },
   {
    "path": "lib/addon.js",
@@ -73,7 +73,7 @@
   },
   {
    "path": "lib/today.js",
-   "sha256": "75c6b8905e63da5d9730d517b9307346e8a1b6b1473acfdd5e158e473ad8124d"
+   "sha256": "70fb02c1cfa1d9cef4ed54b79f31b3c1c36f24856b541f8b09dd3a09b1da8ad7"
   },
   {
    "path": "lib/todo.js",
@@ -129,19 +129,19 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "460da962a55e311b53df8f35b887a6647ad9995fc444c8b3834fc5da4f338017"
+   "sha256": "6dae90aac4f7c82f881a4845b2c98f6b08b164fe24491276e867719f719fd489"
   },
   {
    "path": "ui/little.css",
-   "sha256": "3c9281a7014eb864fbebf6327a8989e7b61de8ef06fda18b8fff61b5790f90ab"
+   "sha256": "22bd0da266d620c9ca25e1a775472898b0f6b276b636b0b1ecd325610055ce6b"
   },
   {
    "path": "ui/popup.html",
-   "sha256": "dab4bea0426cdee0b1758a259de2ad03e440535162a3b520e0f0ad744d9cd496"
+   "sha256": "dfe25a28830784c79b084d53c5875dc923a8dbd4443b9bc68cffb639a9d61cfd"
   },
   {
    "path": "ui/popup.js",
-   "sha256": "e5be16a58808bfec398c65cf9010120bc7cf2f0914f222bcdca996c43634b147"
+   "sha256": "02fe58a0209b821ce46169b88a4bec91f9e71074da7a930fef83115479fc34d7"
   },
   {
    "path": "ui/progress.js",
@@ -153,7 +153,7 @@
   },
   {
    "path": "ui/today.js",
-   "sha256": "164a18d49139affa79b3004ba91005b28b51cec1e606a39b79e81cb684274e9a"
+   "sha256": "c2f666218aa6855dc27b3b72f17fb20ac38b821908d6ed6213ef1901af69ed14"
   },
   {
    "path": "ui/words.js",

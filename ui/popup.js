@@ -30,7 +30,7 @@ function draw(next) {
         $('win-text').textContent = `${w.up || w.reached ? `+${w.points} points. ` : ''}${span(w.today)} today, goal is ${span(w.goal)}.`;
         $('win-bar').value = Math.min(1, w.today / w.goal);
     }
-    if (timer) { $('doing').textContent = timer.paused ? 'Paused' : timer.short; $('pause').textContent = timer.paused ? 'Keep going' : 'Pause'; $('pause').onclick = () => hub.call('pauseTimer', !timer.paused); $('up-title').textContent = `Time's up: ${timer.partial ? timer.step : timer.short}`; $('up-done').textContent = timer.partial ? 'Did this step' : 'Finished it'; }
+    if (timer) { $('doing').textContent = timer.paused ? 'Paused' : timer.short; $('pause').textContent = timer.paused ? 'Keep going' : 'Pause'; $('pause').onclick = () => hub.call('pauseTimer', !timer.paused); $('up-title').textContent = `Time's up: ${timer.partial ? timer.step : timer.short}`; $('up-next').hidden = !timer.partial; $('up-done').textContent = timer.partial ? 'Did it, stop here' : 'Finished it'; $('up-done').classList.toggle('main', !timer.partial); }
     if (task) {
         $('ask-title').textContent = task.short;
         $('ask-step').textContent = task.step || (task.due ? `This one's ${task.due}.` : task.section);
@@ -43,6 +43,7 @@ function draw(next) {
 }
 function tick() { if (t && t.timer) $('clock').textContent = clock(t.timer.ends - (t.timer.paused || Date.now())); }
 const answer = (what) => async () => { const r = await hub.call('answer', what); $('up-error').textContent = r.error || ''; if (r.error) draw(t); };
+$('up-next').onclick = answer('next');
 $('up-done').onclick = answer('done');
 $('up-worked').onclick = answer('worked');
 $('up-more').onclick = answer('more');

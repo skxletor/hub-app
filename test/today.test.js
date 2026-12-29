@@ -98,3 +98,7 @@ test('a split up task goes one step at a time', async () => {
     x.b.start(p.key); assert(!x.b.view().timer.partial); x.at(D(11, 9, 20)); await x.b.answer('done'); assert(x.text().includes(`~~${p.text}~~`)); assert(steps()[1].done);
     const q = x.b.view().picks[1]; x.b.memory.pages[q.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] }; x.b.start(q.key, 15, 'B'); assert.equal(x.b.memory.timer.step, 'B'); await x.b.answer('done', true); assert(x.text().includes(`~~${q.text}~~`));
 });
+test('next step rolls straight on, and ends on the last one', async () => {
+    const x = setup(); await x.ready(); const p = x.b.view().picks[0]; x.b.memory.pages[p.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] }; x.b.start(p.key); x.at(D(11, 9, 10)); assert(x.b.timeUp); assert(!(await x.b.answer('next')).error); assert(x.b.running); assert.equal(x.b.memory.timer.step, 'B'); assert.equal(x.b.memory.timer.minutes, 15); assert.equal(x.text(), NOTE); assert.equal(x.b.score().today, 10);
+    x.at(D(11, 9, 25)); await x.b.answer('next'); assert(!x.b.memory.timer); assert(x.text().includes(`~~${p.text}~~`)); assert.equal(x.b.score().today, 25);
+});
