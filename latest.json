@@ -1,7 +1,7 @@
 {
- "version": "1.5.1",
+ "version": "1.5.2",
  "shell": 1,
- "notes": "Timers now go one step at a time when a task has steps, and finishing a step doesn't cross off the whole task.",
+ "notes": "Tasks open in a panel inside Hub instead of a new window. Click the background to close it.",
  "files": [
   {
    "path": "main.js",
@@ -9,11 +9,11 @@
   },
   {
    "path": "preload.js",
-   "sha256": "04bdfc7ad75ed5fd0a83e63252cbf3810580fe22bb107e9edf1cfa3391dcd35a"
+   "sha256": "64a1a67d01147999d5835d1063f40f6c544fb3c2d036f5f7b22c2efddef66c7d"
   },
   {
    "path": "package.json",
-   "sha256": "9c1c635dd619d944199f7b414ab6fbaf2f547068f9648f8c7bf86ad7ccf92ca0"
+   "sha256": "cf2703f768c0b76f65e52133a892140254b929bc1bedee6b8271e5fcd8ced9da"
   },
   {
    "path": "lib/addon.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "800627c6c42d5f92d699e8f533b193a046c52a9529a5c3caca0a7c4d07c5ee49"
+   "sha256": "f315d78181e781fdbab2ec12af4bed3d029bc7461d2ccde3b493ef36da4036e3"
   },
   {
    "path": "lib/today.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "327417641d5b88d63a445fbb203bc69117b5fdd2939d2b5f2f328e983ac0f0c7"
+   "sha256": "f3ea80df5528abd1b48c4110e3db34b2e6d3ea5806e60c32b35154f7f162230e"
   },
   {
    "path": "ui/app.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "39affd7fb17946a94f63a2c37e3ccf26a28c586b6fd82d124111053d29a4a1ad"
+   "sha256": "460da962a55e311b53df8f35b887a6647ad9995fc444c8b3834fc5da4f338017"
   },
   {
    "path": "ui/little.css",
@@ -148,16 +148,12 @@
    "sha256": "f2cf81e8475f7b13913bf080a8d6874712ce8fe8e4633b8dda9de9ec41b77c31"
   },
   {
-   "path": "ui/task.html",
-   "sha256": "18a628a5806ed58f9e863405958cd486658722f3683d4e2e77db7fd56df378ae"
-  },
-  {
    "path": "ui/task.js",
-   "sha256": "3dac5cd768d0651ec0d0a5857be3488708607477392f584c21198456cef702e9"
+   "sha256": "708c769ea4f9830bf0dc39987200ddc8ea34e24c07ed3e69718a7e3b756083ab"
   },
   {
    "path": "ui/today.js",
-   "sha256": "65c33c0636b78a3651b455364701a3393e44a72ef913ff2037f70b133fa19046"
+   "sha256": "164a18d49139affa79b3004ba91005b28b51cec1e606a39b79e81cb684274e9a"
   },
   {
    "path": "ui/words.js",

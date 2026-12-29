@@ -204,9 +204,24 @@
         <div class="setting"><p><b>Updates</b><span id="update-note">Hub checks by itself every few hours.</span></p><button id="check-update">Check now</button></div>
     </main>
 
+    <dialog id="task" aria-labelledby="t-name">
+        <div class="inside">
+            <div class="head"><p class="soft" id="t-where"></p><button class="x" id="t-close" aria-label="Close">&times;</button></div>
+            <h1 id="t-name"></h1>
+            <p id="t-summary"></p>
+            <div class="buttons" id="t-actions"><button class="main" id="t-start"></button><button id="t-done">Done</button><button id="t-today">Do today</button></div>
+            <p class="error" id="t-error" role="alert"></p>
+            <section><div class="head"><h2>Steps</h2><button id="t-again">Redo</button></div><ul id="t-steps"></ul><p class="soft" id="t-steps-note"></p></section>
+            <section id="t-prompts-part" hidden><h2>Ask Claude</h2><div id="t-prompts"></div></section>
+            <section id="t-about-part" hidden><h2>From your list and calendar</h2><p id="t-about"></p></section>
+            <section><h2><label for="t-mine">My notes</label></h2><textarea id="t-mine" rows="6" placeholder="Links, topics, anything. Claude reads this when you press Redo."></textarea></section>
+        </div>
+    </dialog>
+
     <script src="words.js"></script>
     <script src="app.js"></script>
     <script src="today.js"></script>
     <script src="progress.js"></script>
+    <script src="task.js"></script>
 </body>
 </html>

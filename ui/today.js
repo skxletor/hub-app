@@ -89,7 +89,7 @@ function drawToday(t) {
 }
 
 // A task's name, which opens its own window.
-const opener = (t) => Object.assign(button(t.text, () => run('openTask', t.key, 'picks-error')), { className: 'link', title: 'Open' });
+const opener = (t) => Object.assign(button(t.text, () => taskPanel.open(t.key)), { className: 'link', title: 'Open' });
 function pickRow(p) {
     const row = el('li', '', p.state ? 'over' : ''), box = el('div', '', 'words');
     const why = p.state === 'worked' ? 'Got somewhere. It stays on your list.' : p.state ? 'Done' : p.stepsLeft ? `Step ${p.stepNow} of ${p.steps}: ${p.step}` : p.step ? `Start here: ${p.step}` : p.notes.join(', ');
