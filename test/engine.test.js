@@ -88,7 +88,9 @@ test('list, read, and folders', async () => {
     assert((await s.ask({ do: 'makeFolder', path: 'Classes', name: 'Statics' })).ok);
     assert.equal((await s.ask({ do: 'makeFolder', path: 'Classes', name: 'Statics' })).code, 'exists');
     assert((await s.ask({ do: 'rename', path: 'Classes/Statics', name: 'Dynamics' })).ok);
-    assert((await s.ask({ do: 'remove', path: 'Classes/Dynamics' })).ok); assert.equal(trashed.length, 1);
+    // Deleting from the website is off, for files and folders.
+    for (const p of ['Classes/Dynamics', 'notes.txt']) { const no = await s.ask({ do: 'remove', path: p }); assert.equal(no.ok, false); assert.match(no.message || no.error || JSON.stringify(no), /can't be deleted/); }
+    assert.equal(trashed.length, 0); assert.deepEqual((await s.ask({ do: 'list', path: '' })).items.map((i) => i.name).sort(), ['Classes', 'notes.txt']); assert.deepEqual((await s.ask({ do: 'list', path: 'Classes' })).items.map((i) => i.name), ['Dynamics']);
     s.ws.close();
 });
 test('nothing outside the folder can be reached', async () => {

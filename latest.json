@@ -1,7 +1,7 @@
 {
- "version": "1.8.2",
+ "version": "1.8.3",
  "shell": 1,
- "notes": "Delete any row with the x next to it.",
+ "notes": "Files on this PC can't be deleted from your website anymore.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "d2a7e4be39a5fb89061ef9474c75ecb189fc1fd498bcf54c06ba6229129f2c8c"
+   "sha256": "9870dbca3ea5c24f4e6c815913eef38ad135a8b75a1f0a6e9fc039cc90f867d6"
   },
   {
    "path": "lib/addon.js",
@@ -37,11 +37,11 @@
   },
   {
    "path": "lib/folder.js",
-   "sha256": "9996dad84b627709f58cda2363262d5668937b8047e9eae273a6f8d859d3103f"
+   "sha256": "9705986be9b32e3944146426e1c6c8de1d917c58f716101dcca53093ffb180cb"
   },
   {
    "path": "lib/link.js",
-   "sha256": "d67e4927a0323f6a6dc1f11620690da48323340f5ce5822112a91925afb9d5b4"
+   "sha256": "c35274b6b23936809f1752177937e842835efb420e2be3e5bb299f92a88df0c3"
   },
   {
    "path": "lib/progress.js",
