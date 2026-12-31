@@ -9,7 +9,7 @@ test('three blank slots, filled in by hand, blank again the next day', () => {
     x.at(D(12, 1)); x.b.roll(); assert(/new split/.test(text()), '1am is still tonight'); x.at(D(12, 5)); x.b.roll(); assert.equal(text(), ',,'); assert.equal(x.b.view().slots.length, 3);
 });
 test('timer: one at a time, ends, more time, stopping early counts nothing', () => {
-    const x = setup(); assert(x.b.start(0).error, 'blank'); x.b.setSlot(0, { text: 'A', minutes: 20 }); x.b.setSlot(1, { text: 'B' }); assert(!x.b.start(0).error); assert(x.b.start(1).error); x.b.setSlot(0, { text: 'changed' }); assert.equal(x.b.slot(0).text, 'A', 'locked while it runs'); x.b.check(0, true); assert(!x.b.slot(0).done);
+    const x = setup(); assert(x.b.start(0).error, 'blank'); x.b.setSlot(0, { text: 'A', minutes: 20 }); x.b.setSlot(1, { text: 'B' }); assert(!x.b.start(0).error); assert(x.b.start(1).error); x.b.setSlot(0, { text: 'changed' }); assert.equal(x.b.slot(0).text, 'A', 'locked while it runs');
     x.at(D(11, 9, 5)); x.b.answer('worked'); assert(x.b.running, 'no early way out'); x.at(D(11, 9, 20)); assert(x.b.timeUp); x.b.answer('more'); assert(x.b.running); x.at(D(11, 9, 28)); x.b.answer('done'); assert.deepEqual(x.b.score(), { today: 28, total: 28, streak: 1 }); assert(x.b.slot(0).done); assert(x.b.start(0).error);
     x.b.start(1); x.at(D(11, 9, 50)); x.b.answer('stop'); assert.equal(x.b.score().today, 28); assert(!x.b.slot(1).done);
     x.b.start(1); x.at(D(11, 11)); x.b.answer('worked'); assert.equal(x.b.score().today, 53); assert(!x.b.slot(1).done, 'still open'); assert.deepEqual(x.m.days['2027-01-11'].list.map((l) => [l.text, l.min, l.how]), [['A', 28, 'done'], ['B', 25, 'worked']]);
@@ -20,9 +20,9 @@ test('pausing stops the clock but not the blocking', () => {
 test('a timer across 4am finishes first and counts for the day it started', () => {
     const x = setup({}, D(12, 3, 50)); x.b.setSlot(1, { text: 'Late', minutes: 30 }); x.b.start(1); x.at(D(12, 4, 30)); x.b.roll(); assert.equal(x.b.slot(1).text, 'Late'); x.b.answer('done'); assert.equal(x.m.days['2027-01-11'].done, 1); assert(!x.m.days['2027-01-12']); assert.equal(x.b.slot(1).text, ''); assert.equal(x.b.score().streak, 1);
 });
-test('checking off without a timer counts for the streak, and can be undone', () => {
-    const x = setup(); x.b.check(0, true); assert(!x.b.slot(0).done, 'blank'); x.b.setSlot(0, { text: 'A' }); x.b.check(0, true); x.b.check(0, true); assert.deepEqual(x.b.score(), { today: 0, total: 0, streak: 1 }); x.b.check(0, false); assert.equal(x.b.score().streak, 0);
-    x.b.more(); assert.equal(x.b.slot(0).text, 'A', 'only once all three are done'); for (const n of [0, 1, 2]) { x.b.setSlot(n, { text: 'T' + n }); x.b.check(n, true); } assert(x.b.view().allDone); x.b.more(); assert.equal(x.b.slot(0).text, ''); assert.equal(x.b.score().streak, 1);
+test('more slots, up to 12, and back to 3 the next day', () => {
+    const x = setup(); x.b.add(); assert.equal(x.b.view().slots.length, 4); x.b.add(); assert.equal(x.b.view().slots.length, 4, 'the blank one does'); x.b.setSlot(3, { text: 'D', minutes: 5 }); x.b.start(3); x.b.add(); assert.equal(x.b.view().slots.length, 5, 'fine during a timer'); x.at(D(11, 9, 5)); x.b.answer('done'); assert(x.b.slot(3).done); assert.equal(x.b.score().streak, 1);
+    for (let i = 4; i < 12; i++) { x.b.setSlot(i, { text: 'T' + i }); if (i < 11) assert(!x.b.add().error); } assert.equal(x.b.view().slots.length, 12); assert(x.b.add().error); x.at(D(12, 9)); x.b.roll(); assert.equal(x.b.view().slots.length, 3);
 });
 test('streak: one finished task a day, weekends free', () => {
     const y = { done: 1, list: [] }, no = { done: 0, list: [{ min: 300, how: 'worked' }] }, step = { done: 0, list: [{ min: 50, how: 'step' }] }, st = (d, t = '2027-01-11') => progress.streak(d, t);

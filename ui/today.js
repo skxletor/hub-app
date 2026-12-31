@@ -22,7 +22,7 @@ function drawToday(t) {
         $('now-pause').hidden = $('now-stop').hidden = t.timer.up;
         $('now-pause').textContent = t.timer.paused ? 'Keep going' : 'Pause';
     }
-    $('all-done').hidden = !t.allDone;
+    $('add-slot').disabled = t.slots.length >= t.most;
     if (!$('page-progress').hidden) drawProgress();
 
     const s = t.settings, keep = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
@@ -47,7 +47,13 @@ $('now-stop').onclick = async () => {
     if (await sure('End this timer?', "None of its minutes will count. If you just need a break, pause it instead. Everything stays blocked while it's paused.", 'End it', 'Keep going')) run('answer', 'stop', 'now-error');
 };
 $('now-pause').onclick = () => run('pauseTimer', !today.timer.paused, 'now-error');
-$('more-slots').onclick = () => run('moreSlots');
+// From the home page it uses a blank slot first, if there is one.
+async function addSlot(blankFirst) {
+    let n = blankFirst ? today.slots.findIndex((x) => !x.text.trim()) : -1;
+    if (n < 0) { const r = await run('addSlot', null, 'slots-error'); if (r.error) return; const t = (await hub.call('today')).today; drawToday(t); n = t.slots.length - 1; }
+    slots.focus(n);
+}
+$('add-slot').onclick = () => addSlot();
 $('addon-how').onclick = () => { $('addon-steps').hidden = !$('addon-steps').hidden; };
 $('addon-address').onclick = async (e) => { await run('copyAddress'); flash(e.target, 'Copied'); };
 $('addon-folder').onclick = async (e) => { await run('copyAddonFolder'); flash(e.target, 'Copied'); };

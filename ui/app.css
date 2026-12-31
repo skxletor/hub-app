@@ -61,9 +61,8 @@ progress { accent-color: var(--accent); width: 170px; vertical-align: middle; ma
 .slot .what { font-size: 17px; font-weight: 600; min-height: 46px; } .slot .mins { flex: none; width: 48px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums; }
 .slot .time { display: flex; align-items: center; gap: 5px; } .slot .unit { color: var(--soft); margin-right: 3px; } .slot .step { min-height: 32px; width: 32px; padding: 0; }
 .slot .go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.tick { flex: none; width: 26px; min-height: 26px; padding: 0; border-radius: 50%; border: 1.5px solid var(--accent); background: none; display: grid; place-items: center; } .tick[aria-pressed=true] { background: var(--accent); } .tick[aria-pressed=true]::after { content: "\2713"; color: var(--on-accent); font-size: 14px; line-height: 1; }
 .slot.done .what { text-decoration: line-through; color: var(--soft); font-weight: 400; } .slot.done .time, .slot.done .go { visibility: hidden; }
-#all-done { display: flex; align-items: center; gap: 16px; margin-top: 20px; } #all-done p { margin: 0; font-size: 17px; }
+#add-slot { margin-top: 18px; background: var(--bg); } #add-slot:hover { background: var(--hover); }
 .buttons { display: flex; gap: 8px; }
 .plain { list-style: none; padding: 0; margin: 6px 0 0; } .plain li { display: flex; gap: 14px; padding: 4px 0; overflow-wrap: anywhere; } .plain time { flex: 0 0 150px; color: var(--soft); }
 .group { margin: 26px 0 0; font: 500 22px "Outfit", sans-serif; }
