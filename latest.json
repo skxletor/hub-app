@@ -1,7 +1,7 @@
 {
- "version": "1.8.1",
+ "version": "1.8.2",
  "shell": 1,
- "notes": "Add as many things as you want, tasks only get crossed off by finishing a timer, and the middle shows whatever you've written, even just one.",
+ "notes": "Delete any row with the x next to it.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "48f710c4696ef27add3b5c49c22dddf9ab6f343fd78471af85bb17339fa0f462"
+   "sha256": "d2a7e4be39a5fb89061ef9474c75ecb189fc1fd498bcf54c06ba6229129f2c8c"
   },
   {
    "path": "lib/addon.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "3679a6ae8dc6759f8677b147a424e87e5a532d3fa456c0cf880c03e5ea066442"
+   "sha256": "d6df47e9389e4e3a6047e1a539cf79a73587f661aac9b206909f9b52fe533410"
   },
   {
    "path": "lib/today.js",
-   "sha256": "778b21acc11a1afbf6706c3ee931511969abfa8ddd33dc42a3a69eb6820245ce"
+   "sha256": "0ac1c78088aa876ecdb30e382aec5c5a30819ba0f985702315df26668ce41ec5"
   },
   {
    "path": "lib/update.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "d5249132f529ad4eb5f486a9ad1d6a10ab615dfb36f71a106691207886b151da"
+   "sha256": "15d43c1849d69f633344b54945606b0319958de7007324dc50635f39ff963e8d"
   },
   {
    "path": "ui/app.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "ui/home.js",
-   "sha256": "cf54799e3e831b717d8e640d84981605a9772fd2b4858521b3f214c0d666794d"
+   "sha256": "f33ed6e4ff2232a405b746d283e81ff71c99123d2bed86b8baef4dd364a6dae4"
   },
   {
    "path": "ui/icon.png",
@@ -121,7 +121,7 @@
   },
   {
    "path": "ui/little.css",
-   "sha256": "6608158220a8b2292367dec903699f038980cd512c05835c9f1e56eb7474bc5e"
+   "sha256": "a37b24c3d533055162cfbf217375a7e18fb03db053f8085b36ec1ca9304db4b1"
   },
   {
    "path": "ui/popup.html",
@@ -137,7 +137,7 @@
   },
   {
    "path": "ui/slots.js",
-   "sha256": "1c8c58f40327fbccb107acb4d263f479adafaf912bf79dbfbe2eaac46155d29b"
+   "sha256": "9c3cdcb236b7fd2a6ed96984e265eb4e7cf95560f8cd09c7278bcf826048d9d2"
   },
   {
    "path": "ui/today.js",

@@ -22,7 +22,7 @@ function drawSlices(filled, now) {
         c.setAttribute('class', `${x.done ? 'done' : ''} ${x === now ? 'now' : ''}`);
         c.setAttribute('aria-pressed', x === now);
         c.setAttribute('aria-label', c.firstChild.textContent = `${x.text}, ${x.done ? 'done' : `${x.minutes} min`}`);
-        c.onclick = () => { picked = { n: x.n, done: x.done }; drawHome(); };
+        c.onclick = () => { picked = { n: x.n, done: x.done, text: x.text }; drawHome(); };
     });
 }
 let act = null, more = null;                     // what the middle's two buttons do
@@ -50,7 +50,7 @@ function drawHome() {
     else if (timer) center({ look: timer.paused ? 'on paused' : 'on', name: timer.text, step: timer.paused ? 'Paused, still blocking' : '', button: timer.paused ? 'Keep going' : 'Pause', other: 'Finish or end' }, () => run('pauseTimer', !timer.paused, 'c-error'), toToday);
     else if (!filled.length) { picked = null; center({ look: 'clock' }); tellTime(); }
     else {
-        if (picked && (!t.slots[picked.n] || !t.slots[picked.n].text.trim() || t.slots[picked.n].done !== picked.done)) picked = null;       // it changed since you clicked it
+        if (picked && (!t.slots[picked.n] || t.slots[picked.n].text !== picked.text || t.slots[picked.n].done !== picked.done)) picked = null;       // it changed since you clicked it
         const x = filled.find((y) => (picked ? y.n === picked.n : !y.done));
         if (!x) center({ look: 'sliced', name: 'All done', step: `${span(t.score.today)} today`, button: 'Add another' }, () => { go('today'); addSlot(true); });
         else if (x.done) center({ look: 'sliced', name: x.text, step: 'Done' });

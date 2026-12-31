@@ -24,6 +24,11 @@ test('more slots, up to 12, and back to 3 the next day', () => {
     const x = setup(); x.b.add(); assert.equal(x.b.view().slots.length, 4); x.b.add(); assert.equal(x.b.view().slots.length, 4, 'the blank one does'); x.b.setSlot(3, { text: 'D', minutes: 5 }); x.b.start(3); x.b.add(); assert.equal(x.b.view().slots.length, 5, 'fine during a timer'); x.at(D(11, 9, 5)); x.b.answer('done'); assert(x.b.slot(3).done); assert.equal(x.b.score().streak, 1);
     for (let i = 4; i < 12; i++) { x.b.setSlot(i, { text: 'T' + i }); if (i < 11) assert(!x.b.add().error); } assert.equal(x.b.view().slots.length, 12); assert(x.b.add().error); x.at(D(12, 9)); x.b.roll(); assert.equal(x.b.view().slots.length, 3);
 });
+test('deleting rows', () => {
+    const x = setup(), text = () => x.b.view().slots.map((s) => s.text).join(); for (const [i, t] of ['A', 'B', 'C', 'D'].entries()) { if (i > 2) x.b.add(); x.b.setSlot(i, { text: t }); }
+    x.b.start(2); x.b.remove(2); assert.equal(text(), 'A,B,C,D', 'not while its timer runs'); x.b.remove(0); assert.equal(text(), 'B,C,D'); assert.equal(x.m.timer.slot, 1); assert(x.b.view().slots[1].on); x.at(D(11, 9, 10)); x.b.answer('done'); assert(x.b.slot(1).done && !x.b.slot(0).done && !x.b.slot(2).done, 'the right row gets crossed off');
+    x.b.remove(1); assert.equal(text(), 'B,D,'); assert.deepEqual(x.b.score(), { today: 10, total: 10, streak: 1 }, 'the time and streak stay'); x.b.remove(9); x.b.remove(NaN); assert.equal(text(), 'B,D,');
+});
 test('streak: one finished task a day, weekends free', () => {
     const y = { done: 1, list: [] }, no = { done: 0, list: [{ min: 300, how: 'worked' }] }, step = { done: 0, list: [{ min: 50, how: 'step' }] }, st = (d, t = '2027-01-11') => progress.streak(d, t);
     assert.equal(st({}), 0); assert.equal(st({ '2027-01-10': no }), 0, 'hours without finishing anything'); assert.equal(st({ '2027-01-10': step }), 1, 'a step from before 1.8'); assert.equal(st({ '2027-01-08': y }), 1, 'weekend off'); assert.equal(st({ '2027-01-11': y, '2027-01-08': y, '2027-01-07': y }), 3); assert.equal(st({ '2027-01-11': y, '2027-01-10': y, '2027-01-08': y }), 3, 'working a weekend counts');

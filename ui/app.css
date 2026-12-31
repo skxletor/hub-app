@@ -62,6 +62,7 @@ progress { accent-color: var(--accent); width: 170px; vertical-align: middle; ma
 .slot .time { display: flex; align-items: center; gap: 5px; } .slot .unit { color: var(--soft); margin-right: 3px; } .slot .step { min-height: 32px; width: 32px; padding: 0; }
 .slot .go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .slot.done .what { text-decoration: line-through; color: var(--soft); font-weight: 400; } .slot.done .time, .slot.done .go { visibility: hidden; }
+.del { flex: none; width: 32px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--soft); font-size: 22px; line-height: 1; margin-left: -6px; } .del:hover { color: var(--text); } .del.off { visibility: hidden; }
 #add-slot { margin-top: 18px; background: var(--bg); } #add-slot:hover { background: var(--hover); }
 .buttons { display: flex; gap: 8px; }
 .plain { list-style: none; padding: 0; margin: 6px 0 0; } .plain li { display: flex; gap: 14px; padding: 4px 0; overflow-wrap: anywhere; } .plain time { flex: 0 0 150px; color: var(--soft); }
