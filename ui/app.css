@@ -54,50 +54,33 @@ progress { accent-color: var(--accent); width: 170px; vertical-align: middle; ma
 .soft { color: var(--soft); } .top .soft { margin: 0; }
 .clock { font-variant-numeric: tabular-nums; } .status .clock { font-size: 52px; line-height: 1.1; }
 #now { margin-bottom: 22px; } #now .line { flex-wrap: wrap; margin: 0; } #now-task { font-weight: 600; font-size: 17px; } #now .error { color: inherit; margin-top: 10px; }
-#picks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-#picks li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-#picks .words { flex: 1; min-width: 0; overflow-wrap: anywhere; } #picks .words p { margin: 0; color: var(--soft); } #picks .words .name { color: var(--text); font-size: 17px; font-weight: 600; }
-#picks .over .name { text-decoration: line-through; font-weight: 400; color: var(--soft); }
-#picks .soon { color: var(--bad); }
-.length { display: flex; align-items: center; gap: 4px; } .length button { min-height: 32px; width: 32px; padding: 0; } .length span { width: 58px; text-align: center; font-variant-numeric: tabular-nums; }
+.question { font: 500 25px/1.25 "Outfit", sans-serif; margin: 0 0 8px; }
+.slots { list-style: none; margin: 0; padding: 0; }
+.slot { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.slot input:not([type=checkbox]) { border-color: transparent; background: var(--hover); } .slot input:not([type=checkbox]):focus { border-color: var(--accent); outline: none; }
+.slot .what { font-size: 17px; font-weight: 600; min-height: 46px; } .slot .mins { flex: none; width: 48px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.slot .time { display: flex; align-items: center; gap: 5px; } .slot .unit { color: var(--soft); margin-right: 3px; } .slot .step { min-height: 32px; width: 32px; padding: 0; }
+.slot .go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tick { flex: none; width: 26px; min-height: 26px; padding: 0; border-radius: 50%; border: 1.5px solid var(--accent); background: none; display: grid; place-items: center; } .tick[aria-pressed=true] { background: var(--accent); } .tick[aria-pressed=true]::after { content: "\2713"; color: var(--on-accent); font-size: 14px; line-height: 1; }
+.slot.done .what { text-decoration: line-through; color: var(--soft); font-weight: 400; } .slot.done .time, .slot.done .go { visibility: hidden; }
+#all-done { display: flex; align-items: center; gap: 16px; margin-top: 20px; } #all-done p { margin: 0; font-size: 17px; }
 .buttons { display: flex; gap: 8px; }
 .plain { list-style: none; padding: 0; margin: 6px 0 0; } .plain li { display: flex; gap: 14px; padding: 4px 0; overflow-wrap: anywhere; } .plain time { flex: 0 0 150px; color: var(--soft); }
-#calendar-part { margin-top: 28px; } #calendar-form { margin-top: 8px; max-width: 640px; }
-details { margin-top: 26px; } summary { font-weight: 600; font-size: 17px; cursor: pointer; }
-#rest-list h3 { font-size: 15px; margin: 0; } #rest-list .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-#rest-list ul { list-style: none; margin: 0; padding: 0; } #rest-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; overflow-wrap: anywhere; } #rest-list button { min-height: 32px; }
 .group { margin: 26px 0 0; font: 500 22px "Outfit", sans-serif; }
-#page-settings .switch span span { color: inherit; } .short { width: 76px; flex: none !important; }
+#page-settings .switch span span { color: inherit; }
 .two { display: flex; gap: 16px; } .two label { flex: 1; } textarea { display: block; width: 100%; margin-top: 6px; font: 14px/1.5 "Space Grotesk", sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px; resize: vertical; }
 #block-form { align-items: flex-end; }
 #addon-steps { flex-basis: 100%; margin: 4px 0 0; color: var(--soft); }
 progress { appearance: none; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--hover); } progress::-webkit-progress-bar { background: var(--hover); } progress::-webkit-progress-value { background: var(--accent); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .head h2 { margin: 0; }
-.score { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; } .score p { margin: 0; } .score progress { margin: 0; } #goal-text { font-weight: 600; } #streak-text, #level-text { color: var(--soft); }
-#all-done { font: 500 25px/1.25 "Outfit", sans-serif; margin: 0 0 14px; }
-#picks .words b { display: inline; }
-#ideas-part { margin-top: 28px; } #ideas { list-style: none; margin: 8px 0 0; padding: 0; } #ideas li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); } #ideas p { margin: 0; color: var(--soft); } #ideas .name { color: var(--text); font-weight: 600; } #more-ideas { min-height: 32px; }
-select { font: 14px "Space Grotesk", sans-serif; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; min-height: 32px; padding: 0 8px; }
-#rest-list li span { flex: 1; } #rest-list .important span { font-weight: 600; } #rest-list .note span { color: var(--soft); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-bottom: 32px; } .stats p { margin: 0; } .stats progress { width: 100%; margin: 6px 0; } .number { font: 500 28px/1.2 "Outfit", sans-serif; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-bottom: 32px; } .stats p { margin: 0; } .number { font: 500 28px/1.2 "Outfit", sans-serif; }
 #days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; } #days > span { text-align: center; font-size: 13px; }
-#days button { min-height: 54px; padding: 5px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; border-color: transparent; background: var(--hover); font-weight: 500; } #days small { font-size: 12px; font-weight: 600; }
+#days button { min-height: 54px; padding: 5px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; border-color: transparent; background: var(--hover); font-weight: 500; } #days small { font-size: 12px; font-weight: 600; opacity: 0; } #days button:enabled:hover, #days button:focus-visible { filter: brightness(1.22); } #days button:hover small, #days button:focus-visible small { opacity: 1; }
 #days button:disabled { opacity: 0.4; } #days button.now { border-color: var(--accent); } #days button[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px; }
 #days [data-heat="1"], .legend [data-heat="1"] { background: color-mix(in srgb, var(--accent) 25%, var(--bg)); } #days [data-heat="2"], .legend [data-heat="2"] { background: color-mix(in srgb, var(--accent) 45%, var(--bg)); }
 #days [data-heat="3"], .legend [data-heat="3"] { background: color-mix(in srgb, var(--accent) 78%, var(--bg)); color: var(--on-accent); } #days [data-heat="4"], .legend [data-heat="4"] { background: var(--accent); color: var(--on-accent); }
 .legend { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 13px; margin: 8px 0 20px; } .legend i { width: 14px; height: 14px; border-radius: 3px; }
-#week { list-style: none; margin: 8px 0 0; padding: 0; } #week li { display: grid; grid-template-columns: 150px 1fr 70px; align-items: center; gap: 14px; padding: 6px 0; } #week li:only-child:not(:has(progress)) { display: block; } #week progress { width: 100%; margin: 0; }
-/* A task's panel */
-#task { width: min(660px, calc(100vw - 72px)); max-height: calc(100vh - 56px); padding: 0; border: 0; border-radius: 14px; background: var(--bg); color: var(--text); overflow-y: auto; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); } #task::backdrop { background: rgba(10, 16, 28, 0.55); }
-#task .inside { padding: 22px 30px 34px; } #task h1 { font-size: 28px; overflow-wrap: anywhere; user-select: text; } #task section { margin-top: 28px; } #t-where { margin: 0; }
-.x { background: none; border: 0; min-height: 32px; width: 32px; padding: 0; font-size: 24px; line-height: 1; margin-right: -8px; flex: none; }
-#t-summary { margin: 0 0 18px; user-select: text; } #t-summary:empty { display: none; }
-#t-steps { list-style: none; margin: 6px 0 0; padding: 0; } #t-steps li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } #t-steps label { display: flex; gap: 12px; cursor: pointer; flex: 1; } #t-steps input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
-#t-steps .over span { text-decoration: line-through; color: var(--soft); } #t-steps button { min-height: 32px; min-width: 78px; } #t-steps-note { margin: 10px 0 0; } #t-again { min-height: 32px; }
-.prompt { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 14px 16px; margin-top: 10px; } .prompt p { margin: 10px 0 0; white-space: pre-wrap; user-select: text; }
-#t-about { white-space: pre-wrap; margin: 4px 0 0; user-select: text; }
 button.link { background: none; border: 0; padding: 0; min-height: 0; font: inherit; font-weight: inherit; color: inherit; text-align: left; white-space: normal; } button.link:hover { background: none; text-decoration: underline; }
-#calendar-notes { margin-top: 18px; } #calendar-notes li { white-space: pre-wrap; }
 #sure { width: min(420px, calc(100vw - 48px)); padding: 26px 28px; border: 0; border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); } #sure::backdrop { background: rgba(10, 16, 28, 0.55); } #sure h2 { font: 500 24px/1.2 "Outfit", sans-serif; margin: 0 0 8px; } #sure p { margin: 0 0 20px; color: var(--soft); }
 /* Home: the logo, with a feature on every spoke. --u is one step of the drawing, so it all grows with the window. */
 #page-home { --u: min(calc(100vw / 700), calc(100vh / 655), 1.9px); --navy: #23395b; position: relative; padding: 0; overflow: hidden; background: var(--navy); color: #fff; display: grid; place-items: center; }
@@ -119,16 +102,20 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; font: inhe
 #center.on { --d: 284; }
 #center p { margin: 0; } #center p:empty { display: none; }
 #c-name, #c-step { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-#center .link { text-align: center; } #c-name { font: 500 max(22px, calc(22 * var(--u)))/1.15 "Outfit", sans-serif; max-width: calc(186 * var(--u)); -webkit-line-clamp: 2; }
+#page-home #c-name { font: 500 max(20px, calc(22 * var(--u)))/1.15 "Outfit", sans-serif; max-width: calc(186 * var(--u)); -webkit-line-clamp: 2; }
 #c-step { line-height: 1.3; color: #4a5a75; order: -1; max-width: calc(170 * var(--u)); -webkit-line-clamp: 2; }
 #page-home #c-big { font: 500 calc(56 * var(--u))/1 "Outfit", sans-serif; font-variant-numeric: tabular-nums; }
 #c-go { background: var(--navy); color: #fff; border: 0; border-radius: 99px; min-height: max(38px, calc(38 * var(--u))); padding: 0 1.4em; margin-top: 4px; font-size: max(14px, calc(14 * var(--u))); } #c-go:hover { background: #30496f; }
 #c-more { color: #4a5a75; text-decoration: underline; margin-top: 2px; }
 #center .error { color: #b3261e; max-width: calc(180 * var(--u)); }
-#c-name:disabled { opacity: 1; } #c-name:disabled:hover { text-decoration: none; }
-.on #c-name { font: 600 max(14px, calc(14.5 * var(--u)))/1.25 "Space Grotesk", sans-serif; max-width: calc(226 * var(--u)); -webkit-line-clamp: 1; } .on #c-step { order: 0; max-width: calc(216 * var(--u)); } .on #c-big { order: -1; }
+#page-home .on #c-name { font: 600 max(14px, calc(14.5 * var(--u)))/1.25 "Space Grotesk", sans-serif; max-width: calc(226 * var(--u)); -webkit-line-clamp: 1; } .on #c-step { order: 0; max-width: calc(216 * var(--u)); } .on #c-big { order: -1; }
+#center.sliced { --d: 300; } #center.clock { --d: 284; } .sliced #c-step { order: 0; } #page-home .sliced:not(.ready) #c-name { max-width: calc(200 * var(--u)); }
+#page-home #c-clock { font: 500 calc(72 * var(--u))/1 "Outfit", sans-serif; font-variant-numeric: tabular-nums; } #c-clock:hover { text-decoration: none; opacity: 0.8; }
+#page-home .ready #c-big { order: -1; } #page-home .ready #c-name { font: 600 max(14px, calc(15 * var(--u)))/1.25 "Space Grotesk", sans-serif; max-width: calc(204 * var(--u)); margin-bottom: calc(3 * var(--u)); }
+#page-home #slices { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; stroke-width: 13; pointer-events: none; }
+#slices circle { stroke: #dfe5ef; pointer-events: stroke; cursor: pointer; transition: stroke-width 0.15s ease; } #slices circle:hover, #slices circle:focus-visible { stroke-width: 17; } #page-home #slices circle { outline: none; } #page-home #c-name { text-align: center; } #slices .done { stroke: #8fa6cc; } #slices .now { stroke: var(--navy); } #center > :not(svg) { position: relative; }
 #page-home .up #c-big { font-size: calc(36 * var(--u)); }
-#page-home #ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; pointer-events: none; stroke-width: 8; color: var(--navy); } #ring .track { stroke: #dfe5ef; } #center:not(.on) #ring { display: none; } #ring-left { stroke-dasharray: 100; } .paused #ring-left { stroke: #8fa6cc; }
+#page-home #ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; pointer-events: none; stroke-width: 8; color: var(--navy); } #ring .track { stroke: #dfe5ef; } #center:not(.on, .clock) #ring { display: none; } #ring-left { stroke-dasharray: 100; } .paused #ring-left { stroke: #8fa6cc; }
 @media (max-height: 590px) { .on #c-step { display: none; } }
 @media (max-width: 860px) { #update { width: 130px; } #update p { display: none; } }
-@media (prefers-reduced-motion: reduce) { .node, #center { transition: none; } .node:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .node, #center, #slices circle { transition: none; } .node:hover { transform: none; } }

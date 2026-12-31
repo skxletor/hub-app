@@ -1,55 +1,42 @@
-const { test } = require('node:test'); const assert = require('node:assert'); const fs = require('fs'), os = require('os'), path = require('path');
-const todo = require('../lib/todo'), calendar = require('../lib/calendar'), { Today } = require('../lib/today'), { match, cut, blockedWindows } = require('../lib/blocker');
-const NOTE = fs.readFileSync(path.join(__dirname, 'todo.md'), 'utf8');
-test('reads headings, bullets and notes, and skips the emoji', () => {
-    for (const text of [NOTE, NOTE.replace(/^### (.+)$/gm, '**$1**'), NOTE.replace(/^### /gm, ''), NOTE.replace(/\n/g, '\r\n')]) {
-        const r = todo.read(text); assert.deepEqual(r.sections, ['Classes', 'Career', 'Rocket Club', 'Shop', 'Life']); assert.equal(r.tasks.length, 18);
-        assert.deepEqual(r.tasks.find((t) => /subscale/.test(t.text)).notes, ['make it thicker']); assert(!r.tasks.some((t) => t.section === 'Classes'));
-    }
+const { test } = require('node:test'); const assert = require('node:assert');
+const { Today } = require('../lib/today'), progress = require('../lib/progress'), { match, cut, blockedWindows } = require('../lib/blocker');
+const D = (d, h = 0, m = 0) => +new Date(2027, 0, d, h, m);          // January 11, 2027 is a Monday
+function setup(memory = {}, start = D(11, 9)) { let clock = start; const b = new Today({ memory, now: () => clock }); return { b, m: memory, at: (t) => { clock = t; } }; }
+test('three blank slots, filled in by hand, blank again the next day', () => {
+    const x = setup(), text = () => x.b.view().slots.map((s) => s.text).join(); assert.deepEqual(x.b.view().slots, Array(3).fill({ text: '', minutes: 25, done: false, on: false }));
+    x.b.setSlot(0, { text: 'new\n split', minutes: '15' }); x.b.setSlot(2, { text: 'x'.repeat(500) }); assert.deepEqual(x.b.view().slots[0], { text: 'new split', minutes: 15, done: false, on: false }); assert.equal(x.b.slot(2).text.length, 200);
+    for (const bad of [0, 181, '', 'abc', null, NaN]) assert(x.b.setSlot(0, { minutes: bad }).error, String(bad)); assert.equal(x.b.slot(0).minutes, 15); assert.deepEqual(x.b.setSlot(7, { text: 'a' }), {});
+    x.at(D(12, 1)); x.b.roll(); assert(/new split/.test(text()), '1am is still tonight'); x.at(D(12, 5)); x.b.roll(); assert.equal(text(), ',,'); assert.equal(x.b.view().slots.length, 3);
 });
-test('crossing out changes one task only, and undo puts back the exact file', () => {
-    for (const text of [NOTE, NOTE.replace(/\n/g, '\r\n'), NOTE.replace(/^- /gm, '- [ ] ')]) for (const t of todo.read(text).tasks) {
-        const x = todo.cross(text, t.key, true); const changed = x.split('\n').filter((l, i) => l !== text.split('\n')[i]).length; assert.equal(changed, 1 + t.notes.length, t.text);
-        assert.equal(todo.read(x).tasks.filter((y) => y.done).length, 1); assert.equal(todo.cross(x, t.key, false), text); assert.equal(todo.cross(x, t.key, true), null);
-    }
+test('timer: one at a time, ends, more time, stopping early counts nothing', () => {
+    const x = setup(); assert(x.b.start(0).error, 'blank'); x.b.setSlot(0, { text: 'A', minutes: 20 }); x.b.setSlot(1, { text: 'B' }); assert(!x.b.start(0).error); assert(x.b.start(1).error); x.b.setSlot(0, { text: 'changed' }); assert.equal(x.b.slot(0).text, 'A', 'locked while it runs'); x.b.check(0, true); assert(!x.b.slot(0).done);
+    x.at(D(11, 9, 5)); x.b.answer('worked'); assert(x.b.running, 'no early way out'); x.at(D(11, 9, 20)); assert(x.b.timeUp); x.b.answer('more'); assert(x.b.running); x.at(D(11, 9, 28)); x.b.answer('done'); assert.deepEqual(x.b.score(), { today: 28, total: 28, streak: 1 }); assert(x.b.slot(0).done); assert(x.b.start(0).error);
+    x.b.start(1); x.at(D(11, 9, 50)); x.b.answer('stop'); assert.equal(x.b.score().today, 28); assert(!x.b.slot(1).done);
+    x.b.start(1); x.at(D(11, 11)); x.b.answer('worked'); assert.equal(x.b.score().today, 53); assert(!x.b.slot(1).done, 'still open'); assert.deepEqual(x.m.days['2027-01-11'].list.map((l) => [l.text, l.min, l.how]), [['A', 28, 'done'], ['B', 25, 'worked']]);
 });
-const D = (d, h = 0, m = 0) => +new Date(2027, 0, d, h, m);
-const ics = (extra = '') => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTIMEZONE\r\nTZID:America/New_York\r\nBEGIN:STANDARD\r\nDTSTART:20071104T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20070311T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\n${[
-    ['gym', 'Gym', 'DTSTART;TZID=America/New_York:20260810T093000', 'DTEND;TZID=America/New_York:20260810T103000', 'RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR\r\nEXDATE;TZID=America/New_York:20270113T093000'],
-    ['pay', 'Pay rent', 'DTSTART;VALUE=DATE:20260901', 'DTEND;VALUE=DATE:20260902', 'RRULE:FREQ=MONTHLY\r\nTRANSP:TRANSPARENT'], ['dyn', 'Dynamics test 1', 'DTSTART;TZID=America/New_York:20270114T110000', 'DTEND;TZID=America/New_York:20270114T121500', ''],
-    ['app', 'Apply for summer internship', 'DTSTART;VALUE=DATE:20270115', 'DTEND;VALUE=DATE:20270116', 'TRANSP:TRANSPARENT'], ['first', 'first day of classes', 'DTSTART;VALUE=DATE:20270111', 'DTEND;VALUE=DATE:20270112', ''],
-].map(([id, title, s, e, more]) => `BEGIN:VEVENT\r\nUID:${id}\r\nSUMMARY:${title}\r\n${s}\r\n${e}\r\n${more ? more + '\r\n' : ''}END:VEVENT\r\n`).join('')}BEGIN:VEVENT\r\nUID:gym\r\nSUMMARY:Gym (late)\r\nRECURRENCE-ID;TZID=America/New_York:20270111T093000\r\nDTSTART;TZID=America/New_York:20270111T200000\r\nDTEND;TZID=America/New_York:20270111T210000\r\nEND:VEVENT\r\n${extra}END:VCALENDAR\r\n`;
-const events = (from = 10, to = 26) => calendar.events(ics(), new Date(D(from)), new Date(D(to)));
-test('calendar: repeats, skipped days, moved days, deadlines', () => {
-    const e = events(); const gym = e.filter((x) => /Gym/.test(x.title)).map((x) => new Date(x.start).toString().slice(0, 21)); assert.deepEqual(gym.slice(0, 3), ['Mon Jan 11 2027 20:00', 'Fri Jan 15 2027 09:30', 'Mon Jan 18 2027 09:30']);
-    assert.deepEqual(e.filter(calendar.isDeadline).map((x) => x.title), ['Dynamics test 1', 'Apply for summer internship']); assert(calendar.events(ics(), new Date(D(1)), new Date(D(3))).some((x) => x.title === 'Pay rent' && x.start === D(1)));
-    assert.equal(calendar.freeMinutes(e, D(15, 9), D(15, 12)), 120); assert.equal(calendar.address('http://x.com/a.ics'), ''); assert(calendar.address(' webcal://x.com/a.ics ').startsWith('https://'));
+test('pausing stops the clock but not the blocking', () => {
+    const x = setup(); x.b.setSlot(0, { text: 'A', minutes: 30 }); x.b.start(0); x.at(D(11, 9, 10)); x.b.pause(true); x.b.pause(true); x.at(D(11, 11)); assert(x.b.running && !x.b.timeUp); x.b.pause(false); assert.equal(x.m.timer.ends, D(11, 11, 20)); x.at(D(11, 11, 15)); x.b.pause(true); x.at(D(11, 12)); x.b.answer('done'); assert.equal(x.b.score().today, 25);
 });
-function setup({ events: list = [], sizes, memory = {} } = {}) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'today-')), note = dir + '/Todo.md'; fs.writeFileSync(note, NOTE); let clock = D(11, 9); const asked = [];
-    const claude = { sizeUp: async (t, past) => { asked.push([t, past]); if (sizes) throw Object.assign(new Error(sizes), { why: sizes }); return t.map(() => ({ minutes: 40, step: 'Open it' })); } };
-    const b = new Today({ memory: { note, ...memory }, claude, now: () => clock }); return { b, note, asked, at: (t) => { clock = t; }, text: () => fs.readFileSync(note, 'utf8'), ready: async () => { b.setEvents(list); await b.readNote(); await new Promise((r) => setImmediate(r)); } };
-}
-test('picks come from different sections, deadlines first, unfinished ones carry over', async () => {
-    const x = setup(); await x.ready(); const p = x.b.view().picks; assert.equal(p.length, 3); assert.equal(new Set(p.map((y) => y.section)).size, 3); assert(p.every((y) => y.byClaude && y.minutes === 40 && y.step)); assert.equal(x.asked.length, 1);
-    await x.b.finish(p[0].key); assert(x.text().includes(`~~${p[0].text}~~`)); assert.equal(x.b.view().picks.length, 3, 'finishing one does not add another'); await x.b.undo(p[0].key); assert.equal(x.text(), NOTE); await x.b.finish(p[0].key, 'worked'); assert.equal(x.text(), NOTE);
-    x.at(D(12, 1)); await x.b.readNote(); assert.equal(x.b.view().picks[0].state, 'worked', '1am is still tonight'); x.at(D(12, 9)); await x.b.readNote(); const q = x.b.view().picks; assert.deepEqual(q.slice(0, 2).map((y) => y.key), p.slice(1).map((y) => y.key)); assert(q.every((y) => !y.state));
-    const y = setup({ events: events() }); y.at(D(12, 9)); await y.ready(); const v = y.b.view(); assert.deepEqual(v.picks.slice(0, 2).map((z) => [z.text, z.due]), [['Dynamics test 1', 'due in 2 days'], ['Apply to internships', 'due in 3 days']]);
+test('a timer across 4am finishes first and counts for the day it started', () => {
+    const x = setup({}, D(12, 3, 50)); x.b.setSlot(1, { text: 'Late', minutes: 30 }); x.b.start(1); x.at(D(12, 4, 30)); x.b.roll(); assert.equal(x.b.slot(1).text, 'Late'); x.b.answer('done'); assert.equal(x.m.days['2027-01-11'].done, 1); assert(!x.m.days['2027-01-12']); assert.equal(x.b.slot(1).text, ''); assert.equal(x.b.score().streak, 1);
 });
-test('swap, skip a section, rename and delete in Obsidian, packed days', async () => {
-    const x = setup(); await x.ready(); const first = x.b.view().picks[0]; x.b.swap(first.key); assert(!x.b.view().picks.some((p) => p.key === first.key)); x.b.skip('Shop', true); x.b.skip('Life', true); assert(x.b.view().picks.length === 3 && x.b.view().picks.every((p) => !['Life', 'Shop'].includes(p.section)));
-    const p = x.b.view().picks.find((y) => y.section === 'Rocket Club'); fs.writeFileSync(x.note, NOTE.replace(p.text, p.text + ' v2')); await x.b.readNote(); assert(x.b.view().picks.some((y) => y.text === p.text + ' v2' && !y.state)); fs.writeFileSync(x.note, NOTE.split('\n').filter((l) => !l.includes(p.text)).join('\n')); await x.b.readNote(); assert.equal(x.b.view().picks.filter((y) => y.state === 'done').length, 1);
-    const y = setup({ events: [{ id: 'a', title: 'Lab', start: D(11, 9), end: D(11, 21), repeat: 'WEEKLY' }] }); await y.ready(); assert.equal(y.b.view().picks.length, 1);
-    fs.rmSync(y.note); await y.b.readNote(); assert.equal(y.b.view().noteProblem, 'gone'); assert.equal(y.b.view().picks.length, 1);
+test('checking off without a timer counts for the streak, and can be undone', () => {
+    const x = setup(); x.b.check(0, true); assert(!x.b.slot(0).done, 'blank'); x.b.setSlot(0, { text: 'A' }); x.b.check(0, true); x.b.check(0, true); assert.deepEqual(x.b.score(), { today: 0, total: 0, streak: 1 }); x.b.check(0, false); assert.equal(x.b.score().streak, 0);
+    x.b.more(); assert.equal(x.b.slot(0).text, 'A', 'only once all three are done'); for (const n of [0, 1, 2]) { x.b.setSlot(n, { text: 'T' + n }); x.b.check(n, true); } assert(x.b.view().allDone); x.b.more(); assert.equal(x.b.slot(0).text, ''); assert.equal(x.b.score().streak, 1);
 });
-test('timer: runs, ends, more time, learns, one at a time', async () => {
-    const x = setup(); await x.ready(); const [p, q] = x.b.view().picks; assert(!x.b.start(p.key, 20).error); assert(x.b.start(q.key, 5).error); assert(x.b.running); x.at(D(11, 9, 20)); assert(x.b.timeUp); await x.b.answer('more'); assert(x.b.running); x.at(D(11, 9, 28)); await x.b.answer('done'); assert(x.text().includes(`~~${p.text}~~`)); assert.deepEqual(x.b.memory.past, [{ text: p.text, planned: 20, took: 28, how: 'finished' }]); assert(!x.b.view().timer);
-    x.b.start(q.key, 10); await x.b.answer('stop'); assert.equal(x.b.view().picks[1].state, ''); assert(x.b.start(q.key, 999).error);
-    const y = setup({ sizes: 'signin' }); await y.ready(); assert.equal(y.b.view().claudeState, 'signin'); assert.equal(y.b.view().picks[0].minutes, 25); await y.b.readNote(); assert.equal(y.asked.length, 1, 'does not keep asking');
+test('streak: one finished task a day, weekends free', () => {
+    const y = { done: 1, list: [] }, no = { done: 0, list: [{ min: 300, how: 'worked' }] }, step = { done: 0, list: [{ min: 50, how: 'step' }] }, st = (d, t = '2027-01-11') => progress.streak(d, t);
+    assert.equal(st({}), 0); assert.equal(st({ '2027-01-10': no }), 0, 'hours without finishing anything'); assert.equal(st({ '2027-01-10': step }), 1, 'a step from before 1.8'); assert.equal(st({ '2027-01-08': y }), 1, 'weekend off'); assert.equal(st({ '2027-01-11': y, '2027-01-08': y, '2027-01-07': y }), 3); assert.equal(st({ '2027-01-11': y, '2027-01-10': y, '2027-01-08': y }), 3, 'working a weekend counts');
+    assert.equal(st({ '2027-01-11': y, '2027-01-07': y }), 2, 'one weekday missed'); assert.equal(st({ '2027-01-11': y, '2027-01-06': y }), 1, 'two missed'); assert.equal(st({ '2027-01-07': y }, '2027-01-12'), 0);
 });
-test('pops up only when it should', async () => {
-    const x = setup({ events: [{ id: 'c', title: 'Class', start: D(11, 13), end: D(11, 14), repeat: 'WEEKLY' }] }); await x.ready(); const ok = { idle: 5, activeFor: 10 * 60000 }, yes = (o = {}) => x.b.shouldPopUp({ ...ok, ...o });
-    assert(yes()); assert(!yes({ idle: 100 })); assert(!yes({ activeFor: 1000 })); x.b.poppedUp(); assert(!yes()); x.at(D(11, 10, 1)); assert(yes()); x.at(D(11, 13, 30)); assert(!yes(), 'in class'); x.at(D(11, 23)); assert(!yes(), 'late'); x.at(D(11, 15)); assert(yes()); x.b.closedPopUp(); x.b.closedPopUp(); assert(yes()); x.b.closedPopUp(); assert(!yes(), 'closed 3 times');
+test('asks once a day and never again', () => {
+    const x = setup(), yes = (o) => x.b.shouldAsk({ idle: 1, activeFor: 15000, ...o }); assert(yes()); assert(!yes({ activeFor: 2000 })); assert(!yes({ idle: 9999 })); x.b.asked(); for (let h = 9; h < 24; h++) { x.at(D(11, h)); assert(!yes()); } x.at(D(12, 1)); assert(!yes()); x.at(D(12, 4, 30)); x.b.roll(); assert(!yes(), 'before 5am');
+    x.at(D(12, 8)); assert(yes()); x.b.setSlot(0, { text: 'already typed' }); assert(!yes()); x.b.setSlot(0, { text: '' }); x.m.greet = false; assert(!yes());
+});
+test('updating from 1.7 keeps the time log and lists, drops the rest, and saves a running timer', () => {
+    const old = () => ({ note: 'C:/v/Todo.md', ics: 'locked', perDay: 3, kinds: { a: 1 }, ideas: {}, pages: { a: { mine: 'hi' } }, goal: 60, greeted: '2027-1-11', greet: true, block: false, sites: ['YouTube'], apps: ['Steam'], muted: [], day: { name: '2027-1-11', picks: [] }, timer: null, days: { '2027-01-10': { done: 0, list: [{ at: 1, min: 50, text: 'exam', section: 'Calendar', how: 'step' }] } } });
+    let x = setup(old()); assert.deepEqual(Object.keys(x.m).sort(), ['apps', 'block', 'days', 'greet', 'greeted', 'muted', 'sites', 'slots', 'slotsDay', 'timer']); assert.deepEqual(x.b.score(), { today: 0, total: 50, streak: 1 }); assert.equal(x.m.block, false); assert.deepEqual(x.m.sites, ['YouTube']); assert(x.b.view().slots.every((s) => !s.text));
+    x = setup({ ...old(), timer: { key: 'Life\nfoo', text: 'foo', section: 'Life', minutes: 15, started: D(11, 8, 50), ends: D(11, 9, 5) } }); assert(x.b.running); assert.equal(x.b.view().slots[0].text, 'foo'); x.at(D(11, 9, 5)); x.b.answer('done'); assert.equal(x.b.score().today, 15);
 });
 test('blocks the right windows', () => {
     const lists = { sites: ['YouTube', 'Instagram', 'TikTok', 'Reddit', 'X', 'Netflix', 'Twitch', 'Disney+', 'Discord', 'LinkedIn'], apps: ['Steam', 'Discord', 'RobloxPlayer', 'Minecraft', 'Rocket League', 'Apex Legends'] }, m = (app, title) => match({ app, title }, lists);
@@ -63,42 +50,4 @@ test('covers blocked windows wherever they show, but not what is on top of them'
     assert.equal(go([{ ...yt, front: true }, desktop]).length, 1); const r = go([yt, { ...desktop, front: true }]); assert.equal(r.length, 1, 'clicking the desktop changes nothing'); assert.deepEqual(r[0].tops, []);
     assert.deepEqual(go([overlay, mine, notes, yt, desktop])[0].tops.map((t) => t.id), [2]); assert.deepEqual(go([yt, notes])[0].tops, []); assert.equal(go([yt, w(5, 'steam', 'Steam', 0, 0, 900, 700)]).length, 2);
     const area = (l) => l.reduce((n, b) => n + b.width * b.height, 0), box = { x: 0, y: 0, width: 100, height: 100 }; assert.deepEqual(cut(box, []), [box]); assert.deepEqual(cut(box, [{ x: -5, y: -5, width: 200, height: 200 }]), []); assert.equal(area(cut(box, [{ x: 25, y: 25, width: 50, height: 50 }])), 7500); assert.equal(area(cut(box, [{ x: 0, y: 0, width: 60, height: 60 }, { x: 40, y: 40, width: 60, height: 60 }])), 10000 - 3600 - 3600 + 400); assert.deepEqual(cut(box, [{ x: 100, y: 0, width: 50, height: 50 }]), [box]);
-});
-const progress = require('../lib/progress');
-test('sorts notes from important things, and you can overrule it', async () => {
-    const x = setup(); const seen = []; x.b.claude.think = async (about, n) => { seen.push(about); return { kinds: about.todo.map((t) => (/intern|drawing|Mill/.test(t.line) ? 'important' : /desk|running|coffee/.test(t.line) ? 'note' : null)), ideas: [{ text: 'Make a formula sheet', why: 'Exam', minutes: 30 }, { text: 'Apply to internships', why: 'dupe', minutes: 30 }] }; };
-    await x.ready(); await new Promise((r) => setTimeout(r, 20)); let v = x.b.view(); assert.equal(seen.length, 1); assert(!v.picks.some((p) => p.kind === 'note')); assert.equal(v.picks.filter((p) => p.kind === 'important').length, 2, JSON.stringify(v.picks.map((p) => p.text)));
-    const kind = (t) => x.b.kindOf(x.b.list.tasks.find((y) => y.text.includes(t))); assert.deepEqual(['clean desk', 'phone stand', 'Apply', 'Soldering'].map(kind), ['note', 'note', 'important', 'task']);
-    const desk = x.b.list.tasks.find((t) => t.text === 'clean desk').key; x.b.setKind(desk, 'important'); await x.b.readNote(); assert.equal(kind('clean desk'), 'important'); const p = x.b.view().picks[0]; x.b.setKind(p.key, 'note'); v = x.b.view(); assert(!v.picks.some((y) => y.key === p.key)); assert.equal(v.picks.length, 3);
-    assert.deepEqual(v.ideas.map((i) => i.text), ['Make a formula sheet']); x.b.takeIdea('Make a formula sheet'); v = x.b.view(); assert.equal(v.picks.length, 4); assert.equal(v.picks[3].minutes, 30); assert.equal(v.ideas.length, 0); assert(!x.b.start(v.picks[3].key).error); x.at(D(11, 9, 30)); await x.b.answer('done'); assert.equal(x.text(), NOTE); await x.b.readNote(); assert.equal(x.b.view().picks[3].state, 'done');
-    fs.appendFileSync(x.note, '- Call the bank!\n'); await x.b.readNote(); assert.equal(kind('Call the bank'), 'important'); await new Promise((r) => setTimeout(r, 20)); assert.equal(seen.length, 2); fs.appendFileSync(x.note, '- Another\n'); await x.b.readNote(); assert.equal(seen.length, 2, 'waits before asking again'); x.at(D(11, 11)); await x.b.readNote(); await new Promise((r) => setTimeout(r, 20)); assert.equal(seen.length, 3); x.at(D(11, 13)); await x.b.readNote(); await new Promise((r) => setTimeout(r, 20)); assert.equal(seen.length, 3, 'nothing new, so no asking');
-});
-test('points, levels, streaks and time per day', async () => {
-    const day = (min, done = 0) => ({ done, list: min ? [{ at: 0, min, text: 'x', section: 'Shop', how: 'worked' }] : [] }); assert.deepEqual(progress.level(0), { level: 1, into: 0, need: 60 }); assert.deepEqual(progress.level(60), { level: 2, into: 0, need: 120 }); assert.deepEqual(progress.level(200), { level: 3, into: 20, need: 180 });
-    const st = (d) => progress.streak(d, '2027-01-11'); assert.equal(st({}), 0); assert.equal(st({ '2027-01-10': day(20) }), 1); assert.equal(st({ '2027-01-11': day(20), '2027-01-09': day(20), '2027-01-08': day(20) }), 3); assert.equal(st({ '2027-01-08': day(20) }), 1, 'weekend off'); assert.equal(st({ '2027-01-11': day(20), '2027-01-08': day(20), '2027-01-07': day(20) }), 3, 'weekend adds nothing'); assert.equal(st({ '2027-01-11': day(20), '2027-01-10': day(20), '2027-01-08': day(20) }), 3, 'working a weekend counts'); assert.equal(st({ '2027-01-11': day(20), '2027-01-07': day(20) }), 2, 'friday missed'); assert.equal(st({ '2027-01-11': day(20), '2027-01-06': day(20) }), 1, 'thursday and friday missed'); assert.equal(progress.streak({ '2027-01-07': day(20) }, '2027-01-12'), 0, 'friday and monday missed'); assert.equal(st({ '2027-01-11': day(5), '2027-01-10': day(30) }), 1);
-    const x = setup(); await x.ready(); const [p, q] = x.b.view().picks; x.b.start(p.key, 30); x.at(D(11, 9, 20)); await x.b.answer('done'); assert.deepEqual(x.b.won, { points: 30, level: 1, up: false, today: 20, goal: 60, reached: false }); x.b.start(q.key, 60); x.at(D(11, 11)); await x.b.answer('worked'); assert.equal(x.b.won.up, true); assert.equal(x.b.won.reached, true); assert.equal(x.b.score().today, 80); await x.b.undo(p.key); assert.equal(x.b.score().points, 80);
-    x.b.start(q.key, 30); x.at(D(11, 11, 25)); await x.b.answer('worked'); assert(x.b.memory.timer, 'no early way out'); await x.b.answer('stop'); assert(!x.b.memory.timer); assert.equal(x.b.score().today, 80); assert.equal(x.b.won, null); x.at(D(12, 1)); assert.equal(x.b.score().today, 80, '1am is still tonight'); x.at(D(12, 9)); assert.equal(x.b.score().today, 0); assert.equal(x.b.score().streak, 1); assert.deepEqual(Object.keys(x.b.history().days), ['2027-01-11']);
-});
-test('says hi once a day', async () => {
-    const x = setup({ events: [{ id: 's', title: 'sleep', start: D(11, 0), end: D(11, 10), repeat: 'DAILY' }, { id: 'c', title: 'Class', start: D(11, 11), end: D(11, 12), repeat: 'WEEKLY' }] }); await x.ready(); const yes = (o) => x.b.shouldGreet({ idle: 1, activeFor: 15000, ...o }); assert(yes()); assert(!yes({ activeFor: 2000 })); assert(!yes({ idle: 9999 })); x.at(D(11, 11, 30)); assert(!yes(), 'in class'); x.at(D(11, 12, 5)); assert(yes()); x.b.greeted(); assert(!yes()); x.at(D(12, 9)); await x.b.readNote(); assert(yes());
-});
-test('long one-off calendar events are notes, not busy time', async () => {
-    const e = (title, h1, h2, more) => ({ id: title, title, start: D(11, h1), end: D(11, h2), repeat: '', about: '', ...more }), k = calendar.kindOf; assert.equal(k(e('the spare key is with sam this week', 12, 19)), 'note'); assert.equal(k(e('dinner at the park', 18, 20)), 'busy'); assert.equal(k(e('do cad today', 13, 18)), 'todo'); assert.equal(k(e('yo work on the resume', 12, 17)), 'todo'); assert.equal(k(e('spare key', 9, 14)), 'note'); assert.equal(k(e('do cad with sam', 13, 14)), 'busy'); assert.equal(k(e('take the state exam if nothing better is going on', 13, 17)), 'todo'); assert.equal(k(e('2110 Lab maybe every other week or so', 15, 18, { repeat: 'WEEKLY' })), 'busy'); assert.equal(k(e('Pay rent', 0, 24, { allDay: true, free: true, repeat: 'MONTHLY' })), 'todo');
-    const x = setup({ events: [e('remember that the shop closes early this friday ok', 9, 21, { about: 'gloves' })] }); await x.ready(); assert.equal(x.b.view().picks.length, 3); assert.equal(x.b.view().agenda.length, 0); assert.equal(x.b.view().calendarNotes[0].about, 'gloves'); assert(x.b.shouldPopUp({ idle: 1, activeFor: 1e7 })); x.b.memory.eventKinds['remember that the shop closes early this friday ok'] = 'busy'; assert(!x.b.shouldPopUp({ idle: 1, activeFor: 1e7 }));
-});
-test('pausing stops the clock but not the blocking', async () => {
-    const x = setup(); await x.ready(); const [p] = x.b.view().picks; x.b.start(p.key, 30); x.at(D(11, 9, 10)); x.b.pause(true); x.b.pause(true); x.at(D(11, 11)); assert(x.b.running); assert(!x.b.timeUp); x.b.pause(false); assert.equal(x.b.memory.timer.ends, D(11, 11, 20)); x.at(D(11, 11, 15)); x.b.pause(true); x.at(D(11, 12)); await x.b.answer('done'); assert.equal(x.b.score().today, 25); assert.equal(x.b.memory.past[0].took, 25);
-});
-test('a long "do cad today" is a task for that day and leaves the day open', async () => {
-    const cad = { id: 'cad', title: 'do cad today', start: D(11, 12), end: D(11, 17), repeat: '', about: '' }, x = setup({ events: [cad] }); await x.ready(); const v = x.b.view(); assert.equal(v.picks[0].text, 'do cad today'); assert.equal(v.picks[0].due, 'due today'); assert.equal(v.picks.length, 3); assert.equal(v.agenda.length, 0); x.at(D(11, 14)); assert(x.b.shouldPopUp({ idle: 1, activeFor: 1e7 }));
-});
-test('a split up task goes one step at a time', async () => {
-    const x = setup(); await x.ready(); const p = x.b.view().picks[0], steps = () => x.b.memory.pages[p.key].steps; x.b.memory.pages[p.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] };
-    let v = x.b.view().picks[0]; assert.deepEqual([v.minutes, v.step, v.stepNow, v.steps, v.minutesLeft], [10, 'A', 1, 2, 25]); x.b.start(p.key); assert.equal(x.b.memory.timer.ends - x.b.memory.timer.started, 600000); assert(x.b.view().timer.partial); x.at(D(11, 9, 8)); await x.b.answer('done'); assert.equal(x.text(), NOTE, 'the task itself is not crossed out'); assert(steps()[0].done && !steps()[1].done); v = x.b.view().picks[0]; assert.deepEqual([v.state, v.minutes, v.stepNow], ['', 15, 2]); assert.equal(x.b.score().today, 8); assert.equal(x.b.score().points, 8);
-    x.b.start(p.key); assert(!x.b.view().timer.partial); x.at(D(11, 9, 20)); await x.b.answer('done'); assert(x.text().includes(`~~${p.text}~~`)); assert(steps()[1].done);
-    const q = x.b.view().picks[1]; x.b.memory.pages[q.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] }; x.b.start(q.key, 15, 'B'); assert.equal(x.b.memory.timer.step, 'B'); await x.b.answer('done', true); assert(x.text().includes(`~~${q.text}~~`));
-});
-test('next step rolls straight on, and ends on the last one', async () => {
-    const x = setup(); await x.ready(); const p = x.b.view().picks[0]; x.b.memory.pages[p.key] = { time: 1, steps: [{ text: 'A', minutes: 10, done: false }, { text: 'B', minutes: 15, done: false }] }; x.b.start(p.key); x.at(D(11, 9, 10)); assert(x.b.timeUp); assert(!(await x.b.answer('next')).error); assert(x.b.running); assert.equal(x.b.memory.timer.step, 'B'); assert.equal(x.b.memory.timer.minutes, 15); assert.equal(x.text(), NOTE); assert.equal(x.b.score().today, 10);
-    x.at(D(11, 9, 25)); await x.b.answer('next'); assert(!x.b.memory.timer); assert(x.text().includes(`~~${p.text}~~`)); assert.equal(x.b.score().today, 25);
 });

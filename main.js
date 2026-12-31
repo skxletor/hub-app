@@ -246,7 +246,6 @@ const calls = {
     openBackblaze: () => shell.openExternal('https://secure.backblaze.com/app_keys.htm'),
     openBuckets: () => shell.openExternal('https://secure.backblaze.com/b2_buckets.htm'),
     openRender: () => shell.openExternal(RENDER_PAGE),
-    openCalendar: () => shell.openExternal('https://calendar.google.com/calendar/u/0/r/settings'),
     openFolder: () => settings.root && shell.openPath(settings.root),
     retry: () => (link ? link.reconnectNow() : startFiles()),
     async pause(on) { settings.paused = !!on; saveSettings(); log(on ? 'Sharing paused' : 'Sharing resumed'); await startFiles(); },
@@ -369,8 +368,8 @@ else {
         applyStartUp();
         // If this ever breaks, Files should still work.
         try {
-            today = new TodayFeature({ memory: settings.today, save: saveSettings, changed: statusSoon, hide, reveal, log, show: (page) => { show(); if (page) win.webContents.send('go', page); }, main: () => win });
-            today.start().catch((e) => console.error(e));
+            today = new TodayFeature({ memory: settings.today, save: saveSettings, changed: statusSoon, log, show: (page) => { show(); if (page) win.webContents.send('go', page); }, main: () => win });
+            today.start();
         } catch (e) { console.error(e); today = null; log(`Today couldn't start: ${e.message}`); }
         powerMonitor.on('resume', () => { if (link) { if (link.ws) link.ws.terminate(); setTimeout(() => link && link.reconnectNow(), 2000); } if (copies) copies.soon(5000); });
         haveSolidWorks = await SolidWorks.installed();

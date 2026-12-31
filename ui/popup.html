@@ -11,35 +11,28 @@
         <div id="timer" hidden>
             <div id="menu" hidden>
                 <p class="hello" id="menu-task"></p>
-                <p class="soft" id="menu-step"></p>
-                <details name="menu"><summary>Finished early</summary><div class="line wrap"><button class="main" id="early-next">Did it, next step</button><button id="early-done"></button><button id="early-whole">Whole task done</button></div></details>
+                <details name="menu"><summary>Finished early</summary><div class="line"><button class="main" id="early-done">Yep, finished</button></div></details>
                 <details name="menu"><summary>Stop early</summary><p class="soft">None of this timer's minutes will count. If you just need a break, pause it instead.</p><div class="line"><button class="end" id="early-stop">Yes, end it</button></div></details>
-                <details name="menu"><summary id="left-title">What's left</summary><ul id="left-steps"></ul><p class="soft" id="left-more" hidden>After this</p><ul id="left-tasks"></ul></details>
+                <details name="menu"><summary>What's left today</summary><ul id="left-tasks"></ul></details>
                 <button class="row-button" id="menu-more">10 more minutes</button>
                 <button class="row-button" id="menu-open">Open Hub</button>
                 <p class="error" id="menu-error" role="alert"></p>
             </div>
             <div class="bar" id="bar"><button id="open-timer" aria-expanded="false" title="More"><span id="clock"></span><span id="doing"></span><span id="arrow" aria-hidden="true"></span></button><button id="pause"></button></div>
         </div>
-        <div id="morning" hidden>
-            <div class="row"><p class="hello" id="hello"></p><button class="x" id="close-morning" aria-label="Close">&times;</button></div>
-            <p class="soft" id="day-line"></p>
-            <ol id="list"></ol>
-            <div id="idea" hidden><p><span class="soft">Idea: </span><span id="idea-text"></span></p><button id="idea-add">Add it</button></div>
-            <div class="line"><button class="main" id="morning-start"></button><button id="morning-open">See my day</button></div>
-        </div>
-        <div id="win" hidden><p class="hello" id="win-title"></p><p class="soft" id="win-text"></p><progress id="win-bar" max="1" value="0" aria-label="Today's goal"></progress></div>
         <div id="ask" hidden>
-            <div class="row"><p id="ask-title"></p><button class="x" id="close" aria-label="Not now">&times;</button></div>
-            <p id="ask-step"></p>
-            <div class="line"><button class="main" id="ask-start"></button><button id="ask-open">Open Hub</button></div>
+            <div class="row"><p class="hello">What are you going to do today?</p><button class="x" id="close" aria-label="Close">&times;</button></div>
+            <ol id="slots" class="slots"></ol>
+            <p class="error" id="ask-error" role="alert"></p>
+            <div class="line"><button class="main" id="ask-save">Save and close</button></div>
         </div>
         <div id="up" hidden>
             <p id="up-title"></p>
-            <div class="line wrap"><button class="main" id="up-next">Did it, next step</button><button id="up-done">Finished it</button><button id="up-worked">Got somewhere</button><button id="up-more">10 more</button></div>
+            <div class="line wrap"><button class="main" id="up-done">Finished it</button><button id="up-worked">Not yet</button><button id="up-more">10 more</button></div>
             <p class="error" id="up-error" role="alert"></p>
         </div>
     </div>
+    <script src="slots.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>

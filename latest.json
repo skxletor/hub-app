@@ -1,19 +1,19 @@
 {
- "version": "1.7.2",
+ "version": "1.8.0",
  "shell": 1,
- "notes": "Fixes Hub going back to version 1.1.0 after you click its icon a few times.",
+ "notes": "Way simpler. One question a day, three things you fill in yourself, and no more Claude, Obsidian or calendar. The middle is a clock until you've written your three things. Streaks count finished things, and levels are gone.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "d527faa148df53bcd8ecdaf9e5d0399488334cbf0c285eb69466e6f906df1f2a"
+   "sha256": "3a9db75bbab343bea75e4a2ac258fe45ea48947d4a97132fd50a93b5c47b8b16"
   },
   {
    "path": "preload.js",
-   "sha256": "64a1a67d01147999d5835d1063f40f6c544fb3c2d036f5f7b22c2efddef66c7d"
+   "sha256": "04bdfc7ad75ed5fd0a83e63252cbf3810580fe22bb107e9edf1cfa3391dcd35a"
   },
   {
    "path": "package.json",
-   "sha256": "b72c57301f3377541b7a25f35e0327be707bd2d1a621dab6cb11adbb3f61dafe"
+   "sha256": "250291b82cda9cb950e843a8561ef2e01a7625cba90b168a2bfb96d53c134ff0"
   },
   {
    "path": "lib/addon.js",
@@ -32,14 +32,6 @@
    "sha256": "69100d821b23a90dd2721e7a49e9c9e6e7cbfcf73a3a182e1169115304b9119e"
   },
   {
-   "path": "lib/calendar.js",
-   "sha256": "aaa342d73a900fac510e6caddb940b3bc7a0bf89c28501a66807e5112d377cee"
-  },
-  {
-   "path": "lib/claude.js",
-   "sha256": "0c57ab7ac4ae88d2b94fa4e6bb4ff9815c0dcebfcae0dbf59bcfd8a06bec045c"
-  },
-  {
    "path": "lib/copies.js",
    "sha256": "2f48e4ccf563054d4f5fbb16874edf73b25b1ea7895d3197ee3c66fbbd52abc3"
   },
@@ -53,7 +45,7 @@
   },
   {
    "path": "lib/progress.js",
-   "sha256": "7c8bd8a7334bed941bcd3160525054e2a9f1f2f4197b430eb971f155c0ac1f65"
+   "sha256": "62cbd75f905c774cd52ed8e52d54ffa856ffba9ce3f84c12cd213fd935de68f4"
   },
   {
    "path": "lib/protocol.js",
@@ -73,27 +65,15 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "64c2c7f7f3ef01ad49c89162d23b92b8877429d670d34bfddff24b4dc6b48918"
+   "sha256": "6f99aefc79ace80a966f537569697eb3b1a5bc70797d550367b8d1e0f4d93dcb"
   },
   {
    "path": "lib/today.js",
-   "sha256": "297c3d69ddd13f51d94b0eceb160afd81605c667cae957859d2a3352ba2d3459"
-  },
-  {
-   "path": "lib/todo.js",
-   "sha256": "b2e1498b3850c393bc3d7a75d83b6bceb7bca7987354e731b9980b78cb06383c"
+   "sha256": "994b2f59d764a49c5e3d75c3723406cc9c4bd39824698ecd49ad5ac6eea70159"
   },
   {
    "path": "lib/update.js",
    "sha256": "5729237531747dc53178824e80be25c83b47ab328713d05f365c440e4d550b25"
-  },
-  {
-   "path": "lib/vendor/ical-LICENSE.txt",
-   "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
-  },
-  {
-   "path": "lib/vendor/ical.cjs",
-   "sha256": "74b6aa16936daa102ca216a29c8c25b53468762dd793bd9b106074aaa7961c65"
   },
   {
    "path": "lib/views.js",
@@ -105,7 +85,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "f00e428daeb551f441787ed439d4f02b4b5f8dc9dc81061b624865e5d3daaf54"
+   "sha256": "594f56f4108b7e0cc916a231e50ad1cbab2663103468841f002f5aea35272dc1"
   },
   {
    "path": "ui/app.js",
@@ -117,7 +97,7 @@
   },
   {
    "path": "ui/cover.js",
-   "sha256": "c2ee469b08b1ac740f438b3cc35a3891e49984f0bb43b7549d0328629a1cced4"
+   "sha256": "8a743444e7eb04268e5455e7c02f7cf22a33d6e0d1481a3f2ce61d78afdc109b"
   },
   {
    "path": "ui/fonts/Outfit-VariableFont_wght.ttf",
@@ -129,7 +109,7 @@
   },
   {
    "path": "ui/home.js",
-   "sha256": "b1a83f215787163da6a3b33dd4f2ce9d0af0bbe926134c4d362427666a201b78"
+   "sha256": "9e906000d231c84d66072f62a977e2e648378d4eecfbb18ca15f826fd8e61652"
   },
   {
    "path": "ui/icon.png",
@@ -137,31 +117,31 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "de54bfdc84503859123bb40c52ff754d0da5dd8227d87bc23bb73b99abb9324c"
+   "sha256": "e51ae1ea9f494873a5c87877b7278057162856490b80f16313167ac1aa754255"
   },
   {
    "path": "ui/little.css",
-   "sha256": "5e35fe427d46f5b37e2da571ec894c0a4172596372041cc87ec26747016b20e1"
+   "sha256": "8ad3b5fdfffe57f25968d7d41ed0ed0d6cc0e310f7ac3ba779157d0b753c5853"
   },
   {
    "path": "ui/popup.html",
-   "sha256": "b9b201214de9737f74a787b392e40520456808c18c582505965fe3b255c4c633"
+   "sha256": "23ab5affbfa2e1dac64007a9814b3e66a5dd5f4d3095ea7f2f72c14ef0590b86"
   },
   {
    "path": "ui/popup.js",
-   "sha256": "1487032b8ba23352c724be5d0a1a401e8a8e0f3d91ed1c40e2866c7ce38058f1"
+   "sha256": "6d5573269aa5e2a3d276f55c1d776e7421e253dde718099eb5d2fef4b408e072"
   },
   {
    "path": "ui/progress.js",
-   "sha256": "f2cf81e8475f7b13913bf080a8d6874712ce8fe8e4633b8dda9de9ec41b77c31"
+   "sha256": "c423c80fa0f2dbf24c0431e686c8540dd49676b2cba373c534498c8810744646"
   },
   {
-   "path": "ui/task.js",
-   "sha256": "708c769ea4f9830bf0dc39987200ddc8ea34e24c07ed3e69718a7e3b756083ab"
+   "path": "ui/slots.js",
+   "sha256": "2c089598ed07ecac8d3bed82ad3fdde0ed1b83302ae02315b187cf6acea26486"
   },
   {
    "path": "ui/today.js",
-   "sha256": "bef821b98740db8edc2271ac84342737ff0cb80e129f765ebd06db4792a39709"
+   "sha256": "955c889a4eb50f98ed81cc3ffab3d83735d0cb335060989c1cc4f000f3194608"
   },
   {
    "path": "ui/words.js",
