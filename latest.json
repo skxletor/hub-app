@@ -1,7 +1,7 @@
 {
- "version": "1.9.1",
+ "version": "1.9.2",
  "shell": 1,
- "notes": "Finishing something opens the home page: the ring fills up, the countdown turns into a checkmark, and then confetti.",
+ "notes": "Each new timer starts back in the bottom right corner, even if you dragged the last one somewhere else.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "493e30e4735106b4b7caae52b6fb1f0cbe8ddc99a0b2a097036a2161abd97b2f"
+   "sha256": "b2bae49e27d0bfc81df49f979b72d46076f9486aff37e1fa377f392f35da3bd3"
   },
   {
    "path": "lib/addon.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "6e7e836e7103dea3c64b456673aa752105ecf98c377e7c790eb2782fba777e33"
+   "sha256": "8f2d2de447e8a8f3867c6b93ee4c4e4c261aa75a000b5182d535459c4a1b305c"
   },
   {
    "path": "lib/today.js",
