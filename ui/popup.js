@@ -3,7 +3,6 @@ const $ = (id) => document.getElementById(id);
 let t = null, opened = false;
 const make = (tag, text, className) => { const n = document.createElement(tag); if (text) n.textContent = text; if (className) n.className = className; return n; };
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const slots = makeSlots($('slots'), { onError: (e) => { $('ask-error').textContent = e; size(); } });
 
 // Clicking the countdown opens this above it.
 function menu(timer) {
@@ -27,7 +26,6 @@ function draw(next) {
     $('timer').hidden = !(timer && t.popup === 'timer');
     $('up').hidden = !(timer && t.popup === 'up');
     $('ask').hidden = t.popup !== 'ask';
-    slots.draw(t);
     if (timer) {
         menu(timer);
         $('doing').textContent = timer.paused ? 'Paused' : timer.text;
@@ -40,16 +38,14 @@ function draw(next) {
 }
 function tick() { if (t && t.timer) $('clock').textContent = clock(t.timer.ends - (t.timer.paused || Date.now())); }
 const answer = (what) => async () => { const r = await hub.call('answer', what); $('up-error').textContent = $('menu-error').textContent = r.error || ''; if (r.error) draw(t); };
-$('early-done').onclick = $('up-done').onclick = answer('done');
+$('early-done').onclick = $('up-done').onclick = async () => { const r = await hub.call('finish'); $('up-error').textContent = $('menu-error').textContent = r.error || ''; };
 $('early-stop').onclick = answer('stop');
 $('menu-more').onclick = $('up-more').onclick = answer('more');
 $('up-worked').onclick = answer('worked');
-$('menu-open').onclick = () => hub.call('openToday');
+$('ask-open').onclick = $('menu-open').onclick = () => hub.call('openToday');
 $('open-timer').onclick = () => { opened = !opened; draw(t); };
 for (const d of document.querySelectorAll('details')) d.ontoggle = () => { size(); if (d.open) setTimeout(() => d.scrollIntoView({ block: 'nearest' }), 150); };
-const close = async () => { await slots.flush(); hub.call('closePopup'); };
-$('close').onclick = $('ask-save').onclick = close;
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ask').hidden) close(); });
+$('close').onclick = () => hub.call('closePopup');
 setInterval(tick, 250);
 hub.onStatus((s) => draw(s.today));
 document.fonts.ready.then(() => hub.call('today')).then((s) => draw(s.today));

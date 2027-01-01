@@ -14,14 +14,29 @@ function siteOf(address, s) {
     try { u = new URL(address); } catch { return null; }
     const host = u.hostname.replace(/\.$/, ''), on = (d) => host === d || host.endsWith(`.${d}`);
     if (!/^https?:$/.test(u.protocol) || FINE.some(on)) return null;
-    return s.sites.find((x) => x.domains.some(on)) || null;
+    // paths: just one part of a site, like youtube.com/shorts
+    const under = ([d, p]) => on(d) && (u.pathname === p || u.pathname.startsWith(`${p}/`));
+    return s.sites.find((x) => x.domains.some(on) || (x.paths || []).some(under)) || null;
 }
+// "It's for work" on a Short opens it again with this on the end. It counts for that one
+// Short until the timer is over. The next one you swipe to is blocked again.
+const WORK = '#for-work', shortOf = (address) => `work-${new URL(address).pathname.split('/').slice(0, 3).join('/')}`;
 async function check(tab, address) {
-    const site = address && siteOf(address, await getState());
-    if (!site) return;
+    const state = await getState(), site = address && siteOf(address, state), last = `last-${tab}`;
+    if (!site) {
+        // The page a Short sends you back to. Only kept while a timer runs, and never leaves the browser.
+        if (state.on && /^https?:/.test(address || '') && !(state.page && address.startsWith(`${state.page}/`))) await chrome.storage.session.set({ [last]: address });
+        return;
+    }
+    if (site.paths) {
+        const short = shortOf(address);
+        if (address.endsWith(WORK)) return void await chrome.storage.session.set({ [short]: true });
+        if ((await chrome.storage.session.get(short))[short]) return;
+    }
+    const from = site.paths ? (await chrome.storage.session.get(last))[last] || '' : '';
     // Hub's own address looks nicer. If Hub isn't running, the add-on's copy does the same job.
     const { page } = await getState(), up = page && socket && socket.readyState === 1;
-    const url = `${up ? `${page}/${site.name.toLowerCase().replace(/[^a-z0-9.+-]+/g, '-')}` : chrome.runtime.getURL('blocked.html')}#${new URLSearchParams({ name: site.name, to: address })}`;       // the part after # never leaves the browser
+    const url = `${up ? `${page}/${site.name.toLowerCase().replace(/[^a-z0-9.+-]+/g, '-')}` : chrome.runtime.getURL('blocked.html')}#${new URLSearchParams({ name: site.name, to: address, ...(site.paths && { part: 1, from }) })}`;       // the part after # never leaves the browser
     await chrome.tabs.update(tab, { url }).catch(() => {});
 }
 // "Back to work" on Hub's page: a page can't close its own tab, so the add-on does it.
@@ -41,6 +56,7 @@ function connect() {
         if (s.close) closeTab();
         if (!s.sites) return;                   // just Hub keeping the line open
         await setState(s);
+        if (!s.on) await chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => /^(last|work)-/.test(k)));
         checkAll();
         // Hub updated its copy of this add-on, so load the new one, but not in the middle of a timer.
         if (s.version !== chrome.runtime.getManifest().version && !s.on && (await chrome.storage.local.get('tried')).tried !== s.version) { await chrome.storage.local.set({ tried: s.version }); chrome.runtime.reload(); }

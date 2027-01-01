@@ -213,6 +213,10 @@ $('password-form').onsubmit = async (e) => {
 addEventListener('DOMContentLoaded', () => {
     go('home');
     hub.onStatus(draw);
-    hub.onGo(go);
+    hub.onGo((page) => {
+        go(page);
+        // From the daily question: the first blank one is ready to type in.
+        if (page === 'today' && today && !today.timer) slots.focus(today.slots.findIndex((x) => !x.text.trim()));
+    });
     hub.call('status').then(draw);
 });

@@ -42,7 +42,14 @@ function tickClock() {
 }
 setInterval(tickClock, 250);
 
-for (const [id, what] of [['now-done', 'done'], ['now-worked', 'worked'], ['now-more', 'more']]) $(id).onclick = () => run('answer', what, 'now-error');
+// Every "Finished it" in this window ends up here.
+async function finish(errorAt) {
+    if (!today || !today.timer) return;
+    const r = await run('answer', 'done', errorAt);
+    if (!r.error) confetti();
+}
+$('now-done').onclick = () => finish('now-error');
+for (const [id, what] of [['now-worked', 'worked'], ['now-more', 'more']]) $(id).onclick = () => run('answer', what, 'now-error');
 $('now-stop').onclick = async () => {
     if (await sure('End this timer?', "None of its minutes will count. If you just need a break, pause it instead. Everything stays blocked while it's paused.", 'End it', 'Keep going')) run('answer', 'stop', 'now-error');
 };

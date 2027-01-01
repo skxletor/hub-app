@@ -11,8 +11,7 @@ function drawYoutube(b, on) {
     b.setAttribute('aria-pressed', on);
     b.title = on ? 'YouTube stays open for this one' : 'Allow YouTube for this one';
 }
-// The slots. The same ones show on the Today page and in the daily question,
-// so typing in one place fills in the other.
+// The slots on the Today page.
 function makeSlots(list, { onError = () => {}, onStart = () => {} } = {}) {
     const node = (tag, className, more) => Object.assign(document.createElement(tag), { className }, more);
     const send = async (name, value) => { const r = (await hub.call(name, value).catch(() => null)) || { error: 'Something went wrong. Try again.' }; onError(r.error || ''); return r; };

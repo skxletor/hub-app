@@ -25,10 +25,8 @@ function drawSlices(filled, now) {
         c.onclick = () => { picked = { n: x.n, done: x.done, text: x.text }; drawHome(); };
     });
 }
-const homeYoutube = youtubeButton();              // next to Start, for whatever's in the middle
-$('c-buttons').prepend(homeYoutube);
 let act = null, more = null;                     // what the middle's two buttons do
-function center({ name = '', step = '', big = '', button = '', other = '', look = '', youtube = null }, onGo, onMore) {
+function center({ name = '', step = '', big = '', button = '', other = '', look = '' }, onGo, onMore) {
     $('center').className = look;
     $('slices').toggleAttribute('hidden', !look.startsWith('sliced'));
     $('c-clock').hidden = look !== 'clock';
@@ -36,7 +34,6 @@ function center({ name = '', step = '', big = '', button = '', other = '', look 
     $('c-step').textContent = step;
     $('c-big').textContent = big;
     $('c-go').textContent = button; $('c-go').hidden = !button;
-    homeYoutube.hidden = youtube === null; drawYoutube(homeYoutube, !!youtube);
     $('c-more').textContent = other; $('c-more').hidden = !other;
     act = onGo; more = onMore;
 }
@@ -49,7 +46,7 @@ function drawHome() {
     $('home-today').textContent = !filled.length ? 'Nothing yet' : left ? `${left} thing${left === 1 ? '' : 's'} left` : 'All done';
     $('home-progress').textContent = n ? `${n} day streak` : 'No streak yet';
     if (timer) picked = null;                    // afterwards it goes to the next one that's left
-    if (timer && timer.up) center({ look: 'on up', name: timer.text, big: "Time's up", button: 'Finished it', other: 'Something else' }, () => run('answer', 'done', 'c-error'), toToday);
+    if (timer && timer.up) center({ look: 'on up', name: timer.text, big: "Time's up", button: 'Finished it', other: 'Something else' }, () => finish('c-error'), toToday);
     else if (timer) center({ look: timer.paused ? 'on paused' : 'on', name: timer.text, step: timer.paused ? 'Paused, still blocking' : '', button: timer.paused ? 'Keep going' : 'Pause', other: 'Finish or end' }, () => run('pauseTimer', !timer.paused, 'c-error'), toToday);
     else if (!filled.length) { picked = null; center({ look: 'clock' }); tellTime(); }
     else {
@@ -57,8 +54,7 @@ function drawHome() {
         const x = filled.find((y) => (picked ? y.n === picked.n : !y.done));
         if (!x) center({ look: 'sliced', name: 'All done', step: `${span(t.score.today)} today`, button: 'Add another' }, () => { go('today'); addSlot(true); });
         else if (x.done) center({ look: 'sliced', name: x.text, step: 'Done' });
-        else center({ look: 'sliced ready', name: x.text, big: `${x.minutes}:00`, button: 'Start', youtube: t.youtube ? x.youtube : null }, () => run('startSlot', { n: x.n, text: x.text, minutes: x.minutes }, 'c-error'));
-        homeYoutube.onclick = () => { const youtube = homeYoutube.getAttribute('aria-pressed') !== 'true'; drawYoutube(homeYoutube, youtube); return run('setSlot', { n: x.n, youtube }, 'c-error'); };
+        else center({ look: 'sliced ready', name: x.text, big: `${x.minutes}:00`, button: 'Start' }, () => run('startSlot', { n: x.n, text: x.text, minutes: x.minutes }, 'c-error'));
         drawSlices(filled, x);
     }
     tickHome();

@@ -1,7 +1,7 @@
 {
  "version": "1.9.0",
  "shell": 1,
- "notes": "A YouTube button next to Start, for things you need a video for. YouTube stays open during that one's timer, and everything else stays blocked.",
+ "notes": "A YouTube button next to Start on the Today page, Shorts stay blocked unless you say one's for work, confetti when you finish something, and the daily question is just the question.",
  "files": [
   {
    "path": "main.js",
@@ -17,7 +17,7 @@
   },
   {
    "path": "lib/addon.js",
-   "sha256": "8441857dddf027e429d605cac21dc29610b7cf8c3fcca4c602fa74414cb6fdc7"
+   "sha256": "a9dde8a24d6f5d812d13b9a37e918d1f13492d0ebcc972953554639107184b72"
   },
   {
    "path": "lib/b2.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "057a88595152b5ae280a6309dcff23232bed4661b82d9659b0d4efa46c74780e"
+   "sha256": "9424775fd9d6a981fd3bfd4111fb8e8d112155505618d0b2567168970a34df9f"
   },
   {
    "path": "lib/today.js",
@@ -85,11 +85,15 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "a73abd5b7a6409e17924673128fe5d57eab06312754115d9c3f3f6b1b7650544"
+   "sha256": "6e7b057a72d862df8e1dbe28207b7d49059c6e4702c9676b175f56d7acadf83f"
   },
   {
    "path": "ui/app.js",
-   "sha256": "0c4b01c127b53c59093050db002c3ede45dcf387920fefdc3bdad6674eb36eb7"
+   "sha256": "b902511d72e307acfd52f7e1111bb0c59f8bed0f66a6c590e8ef2771f15ce12f"
+  },
+  {
+   "path": "ui/confetti.js",
+   "sha256": "6e43d283636b7ae7a8695e731d42c9fa557c5a0bfed9ebbf13f76a511cf809ce"
   },
   {
    "path": "ui/cover.html",
@@ -109,7 +113,7 @@
   },
   {
    "path": "ui/home.js",
-   "sha256": "84aaf681cb64f4c0aaadab78f616f959ff1680474db7b274c3aae6bd71c81829"
+   "sha256": "728c60b7c25ff9ce82983fe6fdb1e1004df773909aaddd1deace144a9327fa0f"
   },
   {
    "path": "ui/icon.png",
@@ -117,19 +121,31 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "90caf159e25ed60e18328a0cfa181587a25c7c6b930474bd17bf32dc893e06fd"
+   "sha256": "baddfdf940884e69c2a5a845fe75676c27fce6ffe495d087b34c91539adcad37"
   },
   {
    "path": "ui/little.css",
-   "sha256": "ee7ae0d30bcec3dfbeff9c911d74e6eb04db615312c72d7443b4aaed430a6ece"
+   "sha256": "45d5f9608e218008cd1100b00176ae4df56717e00a7f3dfcc1743771410e1660"
+  },
+  {
+   "path": "ui/party.css",
+   "sha256": "591a0791307b9758ea42fdf7d1f13fcbc36783c2c03c7a5c95aab525b6a0dc86"
+  },
+  {
+   "path": "ui/party.html",
+   "sha256": "b1c4ad41b7ab3daaf583066bbba0ab2cc3a4f71c9a1bdd28f8d03f2d8d066022"
+  },
+  {
+   "path": "ui/party.js",
+   "sha256": "dfc432d267a881be3d324177077b1e186074cfd71c46d3b8237c724167fcea85"
   },
   {
    "path": "ui/popup.html",
-   "sha256": "23ab5affbfa2e1dac64007a9814b3e66a5dd5f4d3095ea7f2f72c14ef0590b86"
+   "sha256": "9d9b93e19c808ae7a8af4f3d2558ff30f76158724a5b0e735cdb1198fe48114d"
   },
   {
    "path": "ui/popup.js",
-   "sha256": "6d5573269aa5e2a3d276f55c1d776e7421e253dde718099eb5d2fef4b408e072"
+   "sha256": "aa7009bf49ca13a4381f979d0e4ecbb9c6503e09c393a07f38d7ba26c24e62d8"
   },
   {
    "path": "ui/progress.js",
@@ -137,11 +153,11 @@
   },
   {
    "path": "ui/slots.js",
-   "sha256": "fe468b979f54046045d861bd60056ea445c53aff94ecd8b3b12bae7234cf62de"
+   "sha256": "dfdd3b687a512384ee5987c6c21aaccdfdb568d72643c4ee6518454d3d932ecf"
   },
   {
    "path": "ui/today.js",
-   "sha256": "597c8fd2d61f3c49496c94d13d639f8ecdf15423d2db673492a4c04ad46ffaf4"
+   "sha256": "41e7a2d32ad5f99673d31817670e0fee9a6b33457408a62aaa6db5779883b9a3"
   },
   {
    "path": "ui/words.js",
@@ -149,7 +165,7 @@
   },
   {
    "path": "addon/background.js",
-   "sha256": "20dfb03b1f94c756341df943fd4590483b220341cca78f4bf20349d51f5c1cb2"
+   "sha256": "a0b90794c747704c5e9aa88ed4bd9a9b7d6d5a08a2f8045481770868d49107a4"
   },
   {
    "path": "addon/blocked.css",
@@ -157,15 +173,15 @@
   },
   {
    "path": "addon/blocked.html",
-   "sha256": "495275e5a4395174fbd230f5aa4c404c7dba084d2f8c02604df9c883d6843e7c"
+   "sha256": "456dd5ce6b30ef413f08f2ad2add50e667b59068db67386ef34df942b781eaa0"
   },
   {
    "path": "addon/blocked.js",
-   "sha256": "3f2a6c39ed741b6d2f4fac8c035c2269ffb677d52fd112b46f34c1394ea15fb9"
+   "sha256": "47574791efee076fcd19790382473daf97f253e59616bd6047819404d1031725"
   },
   {
    "path": "addon/manifest.json",
-   "sha256": "49397dd094b5f73e34dee399b63125cb0d54654fb233c3d69be4683e9aedf472"
+   "sha256": "55c08c5f58ca310c5e83fef5c1d30bc408a4a7f546fe0a30acd9ec360d73a003"
   },
   {
    "path": "node_modules/ws/LICENSE",
