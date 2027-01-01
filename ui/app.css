@@ -118,8 +118,12 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; font: inhe
 #page-home .ready #c-big { order: -1; } #page-home .ready #c-name { font: 600 max(14px, calc(15 * var(--u)))/1.25 "Space Grotesk", sans-serif; max-width: calc(204 * var(--u)); margin-bottom: calc(3 * var(--u)); }
 #page-home #slices { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; stroke-width: 13; pointer-events: none; }
 #slices circle { stroke: #dfe5ef; pointer-events: stroke; cursor: pointer; transition: stroke-width 0.15s ease; } #slices circle:hover, #slices circle:focus-visible { stroke-width: 17; } #page-home #slices circle { outline: none; } #page-home #c-name { text-align: center; } #slices .done { stroke: #8fa6cc; } #slices .now { stroke: var(--navy); } #center > :not(svg) { position: relative; }
+/* Finishing: the ring fills in green, then the countdown becomes a checkmark. */
+#page-home .finishing #ring-left { stroke: #1fa463; transition: stroke-dashoffset 0.5s ease-out, stroke 0.3s ease; } .finishing #c-big { transition: opacity 0.35s ease 0.15s, scale 0.35s ease 0.15s; opacity: 0; scale: 0.8; } #page-home #c-check { display: none; width: calc(84 * var(--u)); color: #1fa463; stroke-width: 6.5; order: -2; }
+#page-home .finished #c-check { display: block; animation: pop 0.45s ease-out; } .finished #c-check path { stroke-dasharray: 1; animation: draw 0.35s ease-out; } #center.finished #c-big { display: none; } .finished #c-name { text-decoration: line-through; } #center.finished #c-step { color: #167a49; font-weight: 600; }
+@keyframes pop { 0% { scale: 0.5; } 60% { scale: 1.15; } 100% { scale: 1; } } @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } .next > * { animation: arrive 0.35s ease-out; } @keyframes arrive { from { opacity: 0; } }
 #page-home .up #c-big { font-size: calc(36 * var(--u)); }
 #page-home #ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; pointer-events: none; stroke-width: 8; color: var(--navy); } #ring .track { stroke: #dfe5ef; } #center:not(.on, .clock) #ring { display: none; } #ring-left { stroke-dasharray: 100; } .paused #ring-left { stroke: #8fa6cc; }
 @media (max-height: 590px) { .on #c-step { display: none; } }
 @media (max-width: 860px) { #update { width: 130px; } #update p { display: none; } }
-@media (prefers-reduced-motion: reduce) { .node, #center, #slices circle { transition: none; } .node:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .node, #center, #slices circle, #page-home .finishing #ring-left, .finishing #c-big { transition: none; } #c-check, #c-check path, .next > * { animation: none !important; } .node:hover { transform: none; } }

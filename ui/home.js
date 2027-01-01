@@ -37,6 +37,26 @@ function center({ name = '', step = '', big = '', button = '', other = '', look 
     $('c-more').textContent = other; $('c-more').hidden = !other;
     act = onGo; more = onMore;
 }
+// Finishing something: the ring fills up, the countdown turns into a checkmark, and then it's
+// on to whatever's next. Everything else on the page keeps updating meanwhile.
+let holding = false, doneTimers = [];
+function holdHome(on) { holding = on; for (const x of doneTimers) clearTimeout(x); doneTimers = []; if (!on) drawHome(); }
+function showDone(text) {
+    holdHome(true);
+    go('home');
+    const big = $('c-big').textContent, later = (ms, fn) => doneTimers.push(setTimeout(fn, ms));
+    center({ look: 'on finishing', name: text, big: /\d/.test(big) ? big : '0:00' });
+    $('c-error').textContent = '';
+    $('center').getBoundingClientRect();         // the ring starts from where it was, not from full
+    $('ring-left').style.strokeDashoffset = 0;
+    later(550, () => {
+        $('center').classList.add('finished');
+        $('c-step').textContent = 'Done';
+        const b = $('center').getBoundingClientRect();
+        confetti({ from: [[(b.x + b.width / 2) / innerWidth, (b.y + b.height / 2) / innerHeight]] });
+    });
+    later(2900, () => { holdHome(false); $('center').classList.add('next'); });
+}
 function drawHome() {
     const t = s.today, c = s.copies, toToday = () => go('today');
     $('home-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -45,6 +65,8 @@ function drawHome() {
     const filled = t.slots.map((x, n) => ({ ...x, n })).filter((x) => x.text.trim()), left = filled.filter((x) => !x.done).length, timer = t.timer, n = t.score.streak;
     $('home-today').textContent = !filled.length ? 'Nothing yet' : left ? `${left} thing${left === 1 ? '' : 's'} left` : 'All done';
     $('home-progress').textContent = n ? `${n} day streak` : 'No streak yet';
+    if (holding && !(timer && doneTimers.length)) return;       // a new timer started already, so skip the rest
+    if (holding) return holdHome(false);
     if (timer) picked = null;                    // afterwards it goes to the next one that's left
     if (timer && timer.up) center({ look: 'on up', name: timer.text, big: "Time's up", button: 'Finished it', other: 'Something else' }, () => finish('c-error'), toToday);
     else if (timer) center({ look: timer.paused ? 'on paused' : 'on', name: timer.text, step: timer.paused ? 'Paused, still blocking' : '', button: timer.paused ? 'Keep going' : 'Pause', other: 'Finish or end' }, () => run('pauseTimer', !timer.paused, 'c-error'), toToday);

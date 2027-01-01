@@ -1,7 +1,7 @@
 {
- "version": "1.9.0",
+ "version": "1.9.1",
  "shell": 1,
- "notes": "A YouTube button next to Start on the Today page, Shorts stay blocked unless you say one's for work, confetti when you finish something, a little timer you can drag or shrink, and anything under a minute doesn't count.",
+ "notes": "Finishing something opens the home page: the ring fills up, the countdown turns into a checkmark, and then confetti.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "3689ed97fe64f76984df3b772409961eee53413805ef36f1e5e1fd1707e2a8f1"
+   "sha256": "493e30e4735106b4b7caae52b6fb1f0cbe8ddc99a0b2a097036a2161abd97b2f"
   },
   {
    "path": "lib/addon.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "b65447f5282aca7e5a18391142d10cf09c6ccbcc696c4eea2a37241adbeb034d"
+   "sha256": "6e7e836e7103dea3c64b456673aa752105ecf98c377e7c790eb2782fba777e33"
   },
   {
    "path": "lib/today.js",
@@ -85,15 +85,15 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "6e7b057a72d862df8e1dbe28207b7d49059c6e4702c9676b175f56d7acadf83f"
+   "sha256": "a516cc4351b62b5224146bdddcc34cb585e5ef8a49690921dfbdb235db45315c"
   },
   {
    "path": "ui/app.js",
-   "sha256": "b902511d72e307acfd52f7e1111bb0c59f8bed0f66a6c590e8ef2771f15ce12f"
+   "sha256": "34efdb7f05732dfe245f33d1e69462146fb25c0bf73c5c609fab525a2d9fe736"
   },
   {
    "path": "ui/confetti.js",
-   "sha256": "6e43d283636b7ae7a8695e731d42c9fa557c5a0bfed9ebbf13f76a511cf809ce"
+   "sha256": "34a8108c5d621e9097054ee960f363c39a7fe6bb77eb32c0d184faf6c53f5c91"
   },
   {
    "path": "ui/cover.html",
@@ -113,7 +113,7 @@
   },
   {
    "path": "ui/home.js",
-   "sha256": "728c60b7c25ff9ce82983fe6fdb1e1004df773909aaddd1deace144a9327fa0f"
+   "sha256": "009855892cf51bf13a7174419fd13ffef0742583d21bc3a930e33ad8833ed847"
   },
   {
    "path": "ui/icon.png",
@@ -121,23 +121,11 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "baddfdf940884e69c2a5a845fe75676c27fce6ffe495d087b34c91539adcad37"
+   "sha256": "5050e5dcd01cda445264ab71c6cc5ae7799834b3f40a90db9481c07cd8063f3a"
   },
   {
    "path": "ui/little.css",
    "sha256": "7eeb4af7ee67612158d705c27c41130ed0bac7625ac13073b8fb6d3379083248"
-  },
-  {
-   "path": "ui/party.css",
-   "sha256": "591a0791307b9758ea42fdf7d1f13fcbc36783c2c03c7a5c95aab525b6a0dc86"
-  },
-  {
-   "path": "ui/party.html",
-   "sha256": "b1c4ad41b7ab3daaf583066bbba0ab2cc3a4f71c9a1bdd28f8d03f2d8d066022"
-  },
-  {
-   "path": "ui/party.js",
-   "sha256": "13aeaef04877529de443ee17e3996cc33f090dc63c8a7ee37cb685e8a7a9dbb1"
   },
   {
    "path": "ui/popup.html",
@@ -157,7 +145,7 @@
   },
   {
    "path": "ui/today.js",
-   "sha256": "41e7a2d32ad5f99673d31817670e0fee9a6b33457408a62aaa6db5779883b9a3"
+   "sha256": "30842585ef33b9d6b493b6a75595ae5a81cda49931c9956f6de6ddc52ae2d40f"
   },
   {
    "path": "ui/words.js",

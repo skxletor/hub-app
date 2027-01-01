@@ -45,8 +45,10 @@ setInterval(tickClock, 250);
 // Every "Finished it" in this window ends up here.
 async function finish(errorAt) {
     if (!today || !today.timer) return;
+    const text = today.timer.text;
+    holdHome(true);                              // so the home page doesn't jump ahead to the next thing first
     const r = await run('answer', 'done', errorAt);
-    if (!r.error) confetti();
+    if (r.error) holdHome(false); else showDone(text);
 }
 $('now-done').onclick = () => finish('now-error');
 for (const [id, what] of [['now-worked', 'worked'], ['now-more', 'more']]) $(id).onclick = () => run('answer', what, 'now-error');

@@ -13,8 +13,9 @@ function confetti({ from = [[0.5, 0.62]], count = 150, power = 1 } = {}) {
         const [x, y] = from[i % from.length], angle = any(-Math.PI * 0.9, -Math.PI * 0.1), speed = any(0.5, 1.5) * Math.sqrt(H) * 30 * power;
         return { x: x * W, y: y * H, vx: Math.cos(angle) * speed * 0.9, vy: Math.sin(angle) * speed, w: any(6, 11), h: any(8, 15), turn: any(0, 6), spin: any(-9, 9), flip: any(0, 6), color: COLORS[i % COLORS.length] };
     });
-    const start = performance.now(); let was = start;
+    let start = 0, was = 0;                      // starts once the window is really showing
     requestAnimationFrame(function frame(now) {
+        if (!start) start = was = now;
         const dt = Math.min(0.04, Math.max(0, now - was) / 1000), age = (now - start) / 1000;
         was = now;
         if (age > 3.2 || !canvas.isConnected) return canvas.remove();
