@@ -3,8 +3,8 @@ const { Today } = require('../lib/today'), progress = require('../lib/progress')
 const D = (d, h = 0, m = 0) => +new Date(2027, 0, d, h, m);          // January 11, 2027 is a Monday
 function setup(memory = {}, start = D(11, 9)) { let clock = start; const b = new Today({ memory, now: () => clock }); return { b, m: memory, at: (t) => { clock = t; } }; }
 test('three blank slots, filled in by hand, blank again the next day', () => {
-    const x = setup(), text = () => x.b.view().slots.map((s) => s.text).join(); assert.deepEqual(x.b.view().slots, Array(3).fill({ text: '', minutes: 25, done: false, on: false }));
-    x.b.setSlot(0, { text: 'new\n split', minutes: '15' }); x.b.setSlot(2, { text: 'x'.repeat(500) }); assert.deepEqual(x.b.view().slots[0], { text: 'new split', minutes: 15, done: false, on: false }); assert.equal(x.b.slot(2).text.length, 200);
+    const x = setup(), text = () => x.b.view().slots.map((s) => s.text).join(); assert.deepEqual(x.b.view().slots, Array(3).fill({ text: '', minutes: 25, done: false, youtube: false, on: false }));
+    x.b.setSlot(0, { text: 'new\n split', minutes: '15' }); x.b.setSlot(2, { text: 'x'.repeat(500) }); assert.deepEqual(x.b.view().slots[0], { text: 'new split', minutes: 15, done: false, youtube: false, on: false }); assert.equal(x.b.slot(2).text.length, 200);
     for (const bad of [0, 181, '', 'abc', null, NaN]) assert(x.b.setSlot(0, { minutes: bad }).error, String(bad)); assert.equal(x.b.slot(0).minutes, 15); assert.deepEqual(x.b.setSlot(7, { text: 'a' }), {});
     x.at(D(12, 1)); x.b.roll(); assert(/new split/.test(text()), '1am is still tonight'); x.at(D(12, 5)); x.b.roll(); assert.equal(text(), ',,'); assert.equal(x.b.view().slots.length, 3);
 });
@@ -23,6 +23,13 @@ test('a timer across 4am finishes first and counts for the day it started', () =
 test('more slots, up to 12, and back to 3 the next day', () => {
     const x = setup(); x.b.add(); assert.equal(x.b.view().slots.length, 4); x.b.add(); assert.equal(x.b.view().slots.length, 4, 'the blank one does'); x.b.setSlot(3, { text: 'D', minutes: 5 }); x.b.start(3); x.b.add(); assert.equal(x.b.view().slots.length, 5, 'fine during a timer'); x.at(D(11, 9, 5)); x.b.answer('done'); assert(x.b.slot(3).done); assert.equal(x.b.score().streak, 1);
     for (let i = 4; i < 12; i++) { x.b.setSlot(i, { text: 'T' + i }); if (i < 11) assert(!x.b.add().error); } assert.equal(x.b.view().slots.length, 12); assert(x.b.add().error); x.at(D(12, 9)); x.b.roll(); assert.equal(x.b.view().slots.length, 3);
+});
+test('YouTube stays open only for the thing that needs it', () => {
+    const x = setup(), yt = () => x.b.blocked.sites.includes('YouTube'); x.b.setSlot(0, { text: 'Fixture', minutes: 20 }); x.b.setSlot(1, { text: 'Email' }); assert(x.b.view().youtube); x.b.setSlot(0, { youtube: true }); assert(yt(), 'not until its timer starts'); x.b.start(0); assert(!yt()); assert(x.b.blocked.sites.includes('Instagram') && x.b.blocked.apps.includes('Steam')); assert(x.m.sites.includes('YouTube'), 'your list is untouched');
+    x.at(D(11, 9, 5)); x.b.pause(true); assert(!yt()); x.b.pause(false); x.at(D(11, 9, 25)); x.b.answer('more'); assert(!yt()); x.b.answer('done'); assert(yt()); x.b.start(1); x.b.setSlot(1, { youtube: true }); assert(yt(), 'no way out once it has started'); x.b.answer('stop'); assert(!x.b.slot(1).youtube);
+    x.b.setSlot(1, { youtube: true }); x.b.setSlot(1, { text: '' }); x.b.setSlot(1, { text: 'New thing' }); assert(!x.b.slot(1).youtube, 'emptied, so it starts over'); x.b.setSlot(1, { youtube: true }); x.at(D(12, 9)); x.b.roll(); assert(x.b.view().slots.every((s) => !s.youtube)); x.m.sites = ['Reddit']; assert(!x.b.view().youtube); x.m.sites = ['youtube.com']; assert(x.b.view().youtube); x.m.block = false; assert(!x.b.view().youtube);
+    const old = setup({ slots: [{ text: 'A', minutes: 25, done: false }], slotsDay: '2027-01-11' }); assert.equal(old.b.view().slots[0].youtube, false, 'from before 1.9');
+    const m = (title, youtube) => match({ app: 'opera', title }, { sites: ['Instagram', 'Reddit'], apps: [], youtube }); assert.equal(m('Instagram jig build - YouTube - Opera', true), ''); assert.equal(m('YouTube jigs : r/Welding - Opera', true), 'Reddit'); assert.equal(m('Instagram - Opera', true), 'Instagram');
 });
 test('deleting rows', () => {
     const x = setup(), text = () => x.b.view().slots.map((s) => s.text).join(); for (const [i, t] of ['A', 'B', 'C', 'D'].entries()) { if (i > 2) x.b.add(); x.b.setSlot(i, { text: t }); }

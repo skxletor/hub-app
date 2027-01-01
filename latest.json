@@ -1,7 +1,7 @@
 {
- "version": "1.8.3",
+ "version": "1.9.0",
  "shell": 1,
- "notes": "Files on this PC can't be deleted from your website anymore.",
+ "notes": "A YouTube button next to Start, for things you need a video for. YouTube stays open during that one's timer, and everything else stays blocked.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "9870dbca3ea5c24f4e6c815913eef38ad135a8b75a1f0a6e9fc039cc90f867d6"
+   "sha256": "3689ed97fe64f76984df3b772409961eee53413805ef36f1e5e1fd1707e2a8f1"
   },
   {
    "path": "lib/addon.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "lib/blocker.js",
-   "sha256": "69100d821b23a90dd2721e7a49e9c9e6e7cbfcf73a3a182e1169115304b9119e"
+   "sha256": "8df4ad8313caeaa097c14bdf0514159d37468237b4e2ac384f344cf86531409d"
   },
   {
    "path": "lib/copies.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "lib/today-windows.js",
-   "sha256": "d6df47e9389e4e3a6047e1a539cf79a73587f661aac9b206909f9b52fe533410"
+   "sha256": "057a88595152b5ae280a6309dcff23232bed4661b82d9659b0d4efa46c74780e"
   },
   {
    "path": "lib/today.js",
-   "sha256": "0ac1c78088aa876ecdb30e382aec5c5a30819ba0f985702315df26668ce41ec5"
+   "sha256": "1b5e42e4d5a953dd3f05fd7cbd0ddfc34fa4d55f48560351bbad4ecad4f47ed6"
   },
   {
    "path": "lib/update.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "15d43c1849d69f633344b54945606b0319958de7007324dc50635f39ff963e8d"
+   "sha256": "a73abd5b7a6409e17924673128fe5d57eab06312754115d9c3f3f6b1b7650544"
   },
   {
    "path": "ui/app.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "ui/home.js",
-   "sha256": "f33ed6e4ff2232a405b746d283e81ff71c99123d2bed86b8baef4dd364a6dae4"
+   "sha256": "84aaf681cb64f4c0aaadab78f616f959ff1680474db7b274c3aae6bd71c81829"
   },
   {
    "path": "ui/icon.png",
@@ -117,11 +117,11 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "41acd80c46601b80dce886a34ed74e6ef7046e5063bbb64ca20237663cce8bf2"
+   "sha256": "90caf159e25ed60e18328a0cfa181587a25c7c6b930474bd17bf32dc893e06fd"
   },
   {
    "path": "ui/little.css",
-   "sha256": "a37b24c3d533055162cfbf217375a7e18fb03db053f8085b36ec1ca9304db4b1"
+   "sha256": "ee7ae0d30bcec3dfbeff9c911d74e6eb04db615312c72d7443b4aaed430a6ece"
   },
   {
    "path": "ui/popup.html",
@@ -137,7 +137,7 @@
   },
   {
    "path": "ui/slots.js",
-   "sha256": "9c3cdcb236b7fd2a6ed96984e265eb4e7cf95560f8cd09c7278bcf826048d9d2"
+   "sha256": "fe468b979f54046045d861bd60056ea445c53aff94ecd8b3b12bae7234cf62de"
   },
   {
    "path": "ui/today.js",
