@@ -24,6 +24,12 @@ test('more slots, up to 12, and back to 3 the next day', () => {
     const x = setup(); x.b.add(); assert.equal(x.b.view().slots.length, 4); x.b.add(); assert.equal(x.b.view().slots.length, 4, 'the blank one does'); x.b.setSlot(3, { text: 'D', minutes: 5 }); x.b.start(3); x.b.add(); assert.equal(x.b.view().slots.length, 5, 'fine during a timer'); x.at(D(11, 9, 5)); x.b.answer('done'); assert(x.b.slot(3).done); assert.equal(x.b.score().streak, 1);
     for (let i = 4; i < 12; i++) { x.b.setSlot(i, { text: 'T' + i }); if (i < 11) assert(!x.b.add().error); } assert.equal(x.b.view().slots.length, 12); assert(x.b.add().error); x.at(D(12, 9)); x.b.roll(); assert.equal(x.b.view().slots.length, 3);
 });
+test('under a minute counts for nothing', () => {
+    const x = setup(), S = 1000, go = (n, ms, how = 'done', min = 25) => { const t = D(11, 9 + n); x.at(t); if (n > 2) x.b.add(); x.b.setSlot(n, { text: 'T' + n, minutes: min }); x.b.start(n); x.at(t + ms); x.b.answer(how); };
+    go(0, 59 * S); assert(x.b.slot(0).done, 'still crossed off'); assert.deepEqual(x.b.score(), { today: 0, total: 0, streak: 0 }); assert.deepEqual(x.m.days, {}, 'not on the calendar');
+    const t = D(11, 10); x.at(t); x.b.setSlot(1, { text: 'B' }); x.b.start(1); x.at(t + 40 * S); x.b.pause(true); x.at(t + 3600 * S); x.b.answer('done'); assert.deepEqual(x.m.days, {}, 'a long pause is not work');
+    go(2, 60 * S, 'done', 1); assert.deepEqual(x.b.score(), { today: 1, total: 1, streak: 1 }, 'a full minute counts'); go(3, 30 * S); assert.deepEqual(x.b.score(), { today: 1, total: 1, streak: 1 });
+});
 test('YouTube stays open only for the thing that needs it', () => {
     const x = setup(), yt = () => x.b.blocked.sites.includes('YouTube'); x.b.setSlot(0, { text: 'Fixture', minutes: 20 }); x.b.setSlot(1, { text: 'Email' }); assert(x.b.view().youtube); x.b.setSlot(0, { youtube: true }); assert(yt(), 'not until its timer starts'); x.b.start(0); assert(!yt()); assert(x.b.blocked.sites.includes('Instagram') && x.b.blocked.apps.includes('Steam')); assert(x.m.sites.includes('YouTube'), 'your list is untouched');
     x.at(D(11, 9, 5)); x.b.pause(true); assert(!yt()); x.b.pause(false); x.at(D(11, 9, 25)); x.b.answer('more'); assert(!yt()); x.b.answer('done'); assert(yt()); x.b.start(1); x.b.setSlot(1, { youtube: true }); assert(yt(), 'no way out once it has started'); x.b.answer('stop'); assert(!x.b.slot(1).youtube);

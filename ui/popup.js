@@ -23,11 +23,15 @@ function draw(next) {
     t = next;
     const timer = t.timer;
     if (!timer || t.popup !== 'timer') { opened = false; for (const d of document.querySelectorAll('details')) d.open = false; $('menu-error').textContent = ''; }
+    if (t.small) opened = false;
+    $('timer').classList.toggle('small', t.small); $('timer').classList.toggle('below', t.below);
     $('timer').hidden = !(timer && t.popup === 'timer');
     $('up').hidden = !(timer && t.popup === 'up');
     $('ask').hidden = t.popup !== 'ask';
     if (timer) {
         menu(timer);
+        $('open-timer').title = t.small ? `${timer.text}${timer.paused ? ' (paused)' : ''}. Click to open, or drag it.` : 'Click for more, or drag it out of the way';
+        $('timer').classList.toggle('paused', !!timer.paused);
         $('doing').textContent = timer.paused ? 'Paused' : timer.text;
         $('pause').textContent = timer.paused ? 'Keep going' : 'Pause';
         $('pause').onclick = () => hub.call('pauseTimer', !timer.paused);
@@ -43,7 +47,20 @@ $('early-stop').onclick = answer('stop');
 $('menu-more').onclick = $('up-more').onclick = answer('more');
 $('up-worked').onclick = answer('worked');
 $('ask-open').onclick = $('menu-open').onclick = () => hub.call('openToday');
-$('open-timer').onclick = () => { opened = !opened; draw(t); };
+$('open-timer').onclick = () => { if (t.small) return hub.call('popupSmall', false); opened = !opened; draw(t); };
+$('shrink').onclick = () => hub.call('popupSmall', true);
+// Dragging: hold the time (or an empty part of "time's up") and move. A plain click still clicks.
+let held = null, moved = false;
+const canDrag = (e) => e.button === 0 && $('ask').hidden && (e.target.closest('#open-timer') || !e.target.closest('button, summary, #menu'));
+addEventListener('pointerdown', (e) => { moved = false; if (canDrag(e)) { held = { x: e.screenX, y: e.screenY, on: false }; (e.target.closest('#open-timer') || document.body).setPointerCapture(e.pointerId); } });
+addEventListener('pointermove', (e) => {
+    if (!held) return;
+    if (!held.on) { if (Math.hypot(e.screenX - held.x, e.screenY - held.y) < 5) return; held.on = moved = true; document.body.classList.add('dragging'); hub.call('popupDrag', 'start'); }
+    hub.call('popupDrag', 'move');
+});
+const drop = () => { if (held && held.on) hub.call('popupDrag', 'end'); held = null; document.body.classList.remove('dragging'); };
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop); addEventListener('lostpointercapture', drop);
+addEventListener('click', (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
 for (const d of document.querySelectorAll('details')) d.ontoggle = () => { size(); if (d.open) setTimeout(() => d.scrollIntoView({ block: 'nearest' }), 150); };
 $('close').onclick = () => hub.call('closePopup');
 setInterval(tick, 250);

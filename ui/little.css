@@ -37,3 +37,9 @@ summary, .row-button { display: flex; align-items: center; justify-content: spac
 #menu ul { list-style: none; margin: 0; padding: 0; } #menu li { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; } #menu li .soft { white-space: nowrap; }
 .wrap { flex-wrap: wrap; }
 button:disabled { opacity: 0.45; cursor: default; }
+#timer .bar { gap: 6px; } #shrink { min-height: 30px; width: 30px; padding: 0; flex: none; font-size: 16px; }
+/* Shrunk down to just the time. */
+#timer.small .bar { padding: 0; } .small :is(#doing, #arrow, #pause, #shrink) { display: none; } .small #open-timer { justify-content: center; min-height: 34px; padding: 0; } .popup .small #clock { font-size: 17px; } .small.paused #clock { color: #8fa6cc; }
+/* Near the top of the screen the menu opens downward instead. */
+#timer.below { flex-direction: column-reverse; } .below #menu { border-bottom: 0; border-top: 1px solid rgba(255, 255, 255, 0.16); } .below #arrow { transform: rotate(225deg); margin-top: -4px; } .below #open-timer[aria-expanded=true] #arrow { transform: rotate(45deg); margin-top: 4px; }
+.dragging, .dragging * { cursor: grabbing !important; }
