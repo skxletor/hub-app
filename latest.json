@@ -1,7 +1,7 @@
 {
- "version": "1.11.0",
+ "version": "2.0.0",
  "shell": 1,
- "notes": "Derive from: makes a new split from one you have, with the same days and sets but different exercises. Good for when your weeks are up.",
+ "notes": "Hub 2.0: the Workouts page. Make splits, give points to the muscles you care about, swap exercises, and derive a new split when your weeks are up.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "fe7e07e0cde87c9d0a772d9b94e4decd16e533d43a47cdecdaf48321bd0b81b3"
+   "sha256": "eeff1f150825e7c0a7dcfe33376fb23c1836e3cbc9671b0972f1458476c8753c"
   },
   {
    "path": "lib/addon.js",
