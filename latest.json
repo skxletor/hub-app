@@ -1,11 +1,11 @@
 {
- "version": "1.9.2",
+ "version": "1.10.0",
  "shell": 1,
- "notes": "Each new timer starts back in the bottom right corner, even if you dragged the last one somewhere else.",
+ "notes": "New Workouts page: make workout splits, give points to the muscles you care about, swap exercises, and put today's workout on your Today page.",
  "files": [
   {
    "path": "main.js",
-   "sha256": "3a9db75bbab343bea75e4a2ac258fe45ea48947d4a97132fd50a93b5c47b8b16"
+   "sha256": "d0941cc2012bdaa6beb285c33aba255dfb6b530f4e461beda03b20bda3af2921"
   },
   {
    "path": "preload.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "b2bae49e27d0bfc81df49f979b72d46076f9486aff37e1fa377f392f35da3bd3"
+   "sha256": "816fb83dab173e49eb616b91bca147fb1c9b4cbd489332aeec7f1fc2453f79a5"
   },
   {
    "path": "lib/addon.js",
@@ -84,12 +84,16 @@
    "sha256": "208b5d7861008a9fc23c8dbfc14ac55986dc62ca7906373418036b92afa285bd"
   },
   {
+   "path": "lib/workouts.js",
+   "sha256": "c95990e954eedbb50a52dbba20b4bcb16aa98a1913c90626733160f4738238d3"
+  },
+  {
    "path": "ui/app.css",
-   "sha256": "a516cc4351b62b5224146bdddcc34cb585e5ef8a49690921dfbdb235db45315c"
+   "sha256": "c9e386daf3f98289e4fa9ec93b9f0bd7c6a121b9af74ffb8bf03ae91c2503a09"
   },
   {
    "path": "ui/app.js",
-   "sha256": "34efdb7f05732dfe245f33d1e69462146fb25c0bf73c5c609fab525a2d9fe736"
+   "sha256": "95220c4f995d0cbce906bd4873e3219de6211bd1eb1dd165fc7ee1ab9966335a"
   },
   {
    "path": "ui/confetti.js",
@@ -113,7 +117,7 @@
   },
   {
    "path": "ui/home.js",
-   "sha256": "009855892cf51bf13a7174419fd13ffef0742583d21bc3a930e33ad8833ed847"
+   "sha256": "d8cb4205f5b1a293fa63edcc482c130d15261f151dd27c2bd0fca3251395a8af"
   },
   {
    "path": "ui/icon.png",
@@ -121,11 +125,15 @@
   },
   {
    "path": "ui/index.html",
-   "sha256": "5050e5dcd01cda445264ab71c6cc5ae7799834b3f40a90db9481c07cd8063f3a"
+   "sha256": "22d40d5bc62ab17baf1df970120217fc424c306c06fdd306a8dfb489ad5cd41e"
   },
   {
    "path": "ui/little.css",
    "sha256": "7eeb4af7ee67612158d705c27c41130ed0bac7625ac13073b8fb6d3379083248"
+  },
+  {
+   "path": "ui/plan.js",
+   "sha256": "b8ba733dd7cb5efae674b574e884de489b996577ee3e23f94824d3ce170c8f69"
   },
   {
    "path": "ui/popup.html",
@@ -150,6 +158,10 @@
   {
    "path": "ui/words.js",
    "sha256": "b75e874a34a3aafc453f145db800cdba40f2f1dd27acd64e205248c8d0232b39"
+  },
+  {
+   "path": "ui/workouts.js",
+   "sha256": "e5aed55c88e1f3c583b5d9a0acbcf0f3ee1e30b9092fa987009f229ea6dee2c5"
   },
   {
    "path": "addon/background.js",

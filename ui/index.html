@@ -11,13 +11,15 @@
         <div id="brand"><h1>Hub</h1><p id="home-date"></p></div>
         <div id="update" hidden><button id="update-go">Update now</button><p id="update-text"></p></div>
         <div id="wheel">
-            <svg id="spokes" viewBox="0 0 640 610" aria-hidden="true"><path d="M320 326V76M320 326L115 467M320 326L525 467"/></svg>
+            <svg id="spokes" viewBox="0 0 640 610" aria-hidden="true"><path d="M320 326V76M320 326L115 467M320 326L525 467"/><path class="thin" d="M320 326L528 222"/></svg>
             <button class="node" id="to-today" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6l1.6 1.6L8 4.6M3.5 13l1.6 1.6L8 11.6M12 6.2h8.5M12 13.2h8.5M12 20h8.5"/><circle cx="5.6" cy="20" r="1.1"/></svg></button>
             <div class="label" id="label-today"><h2>Today</h2><p id="home-today"></p></div>
             <button class="node" id="to-progress" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6M9.3 20V10M14.6 20v-8M20 20V4"/></svg></button>
             <div class="label" id="label-progress"><h2>Progress</h2><p id="home-progress"></p></div>
             <button class="node" id="to-files" aria-label="Files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5v-13h6l2.2 2.6H21v10.4z"/></svg></button>
             <div class="label" id="label-files"><h2>Files</h2><p id="home-files"></p></div>
+            <button class="node" id="to-workouts" aria-label="Workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M5.8 6.5v11M8 5v14M16 5v14M18.2 6.5v11M3.4 10v4M20.6 10v4"/></svg></button>
+            <div class="label" id="label-workouts"><h2>Workouts</h2><p id="home-workouts"></p></div>
             <div id="center">
                 <svg id="ring" viewBox="0 0 270 270" aria-hidden="true"><circle class="track" cx="135" cy="135" r="126"/><circle id="ring-left" cx="135" cy="135" r="126" pathLength="100"/></svg>
                 <svg id="slices" viewBox="0 0 270 270" role="group" aria-label="Your things for today"></svg>
@@ -61,6 +63,12 @@
         <p class="legend soft"><span>Less</span><i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i><span>More</span></p>
         <h2 id="day-title"></h2>
         <ul id="day-list" class="plain"></ul>
+    </main>
+
+    <main id="page-workouts" hidden>
+        <div class="top"><h1 id="w-title">Workouts</h1><button id="w-back">All splits</button></div>
+        <p class="error" id="w-error" role="alert"></p>
+        <div id="w-body"></div>
     </main>
 
     <main id="page-files" hidden>
@@ -188,6 +196,7 @@
         <p id="sure-text"></p>
         <div class="buttons"><button class="main" id="sure-no"></button><button id="sure-yes"></button></div>
     </dialog>
+    <dialog id="w-panel" aria-labelledby="w-panel-title"></dialog>
     <script src="words.js"></script>
     <script src="app.js"></script>
     <script src="confetti.js"></script>
@@ -195,5 +204,7 @@
     <script src="today.js"></script>
     <script src="home.js"></script>
     <script src="progress.js"></script>
+    <script src="plan.js"></script>
+    <script src="workouts.js"></script>
 </body>
 </html>

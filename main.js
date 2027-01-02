@@ -13,6 +13,7 @@ const backblaze = require('./lib/backblaze');
 const { SolidWorks } = require('./lib/solidworks');
 const { Views } = require('./lib/views');
 const { TodayFeature } = require('./lib/today-windows');
+const workouts = require('./lib/workouts');
 
 const SERVER = process.env.HUB_SERVER || 'wss://login-node-tcxf.onrender.com/hub/device';
 const RENDER_PAGE = 'https://dashboard.render.com';
@@ -23,13 +24,14 @@ const GB = 1e9;
 
 let win, tray, link, copies, solidworks, views, today, haveSolidWorks = false, setupNotes = null, awake, found = null, quitting = false, problem = '', updating = '';
 const activity = [];
+let workoutsSoon;
 
 const startup = require('./lib/startup')(global.hub);
 
 // ---- Settings (saved in the app data folder) ----
 const settingsFile = path.join(app.getPath('userData'), 'settings.json');
 const settings = { root: '', salt: '', master: '', hubKey: '', paused: false, startUp: true, keepAwake: false, capGB: 4, month: '', used: 0, toldTray: false,
-    b2: '', stars: [], done: [], copyGB: 9, autoViews: false, today: {} };     // Backblaze is free up to 10
+    b2: '', stars: [], done: [], copyGB: 9, autoViews: false, today: {}, workouts: null };     // Backblaze is free up to 10
 try { Object.assign(settings, JSON.parse(fs.readFileSync(settingsFile, 'utf8'))); }
 catch (e) { if (e.code !== 'ENOENT') { try { fs.renameSync(settingsFile, settingsFile + '.broken'); } catch { /* keep going */ } } }
 function saveSettings() {
@@ -259,6 +261,13 @@ const calls = {
     startUp(on) { settings.startUp = !!on; saveSettings(); applyStartUp(); statusSoon(); },
     keepAwake(on) { settings.keepAwake = !!on; saveSettings(); stayAwake(); statusSoon(); },
     cap(gb) { const n = Number(gb); if (!(n >= 0.5 && n <= 1000)) return { error: 'Pick a number from 0.5 to 1000.' }; settings.capGB = n; saveSettings(); statusSoon(); return {}; },
+    workouts: () => workouts.clean(settings.workouts),
+    saveWorkouts(data) { settings.workouts = workouts.clean(data); clearTimeout(workoutsSoon); workoutsSoon = setTimeout(saveSettings, 400); return {}; },
+    async pasteWorkout() {
+        const r = workouts.paste(settings.workouts, await clipboard.readText());
+        if (!r.error) { settings.workouts = r.data; saveSettings(); }
+        return r;
+    },
     async checkUpdate() { return lookForUpdate(true); },
     async installUpdate() {
         if (!found || found.needsDownload || updating) return {};

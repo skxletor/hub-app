@@ -1,7 +1,7 @@
 // The home page: the logo, with a feature on each spoke. The middle is the timer:
 // the time of day until you've written something, then a slice for each thing, and the
 // countdown once you start one.
-for (const id of ['today', 'progress', 'files', 'settings']) $(`to-${id}`).onclick = () => go(id);
+for (const id of ['today', 'progress', 'workouts', 'files', 'settings']) $(`to-${id}`).onclick = () => go(id);
 
 // One slice of the ring per thing, clockwise from the top. Clicking one puts it in the middle.
 let picked = null;                               // the slice you clicked, or null for the first one that's left
@@ -61,6 +61,7 @@ function drawHome() {
     const t = s.today, c = s.copies, toToday = () => go('today');
     $('home-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     $('home-files').textContent = $('running').hidden ? 'Set it up' : s.state === 'on' && !s.paused && c && c.state === 'working' && c.left ? `Copying, ${c.left} left` : describe()[0];
+    Workouts.drawHome();
     if (!t) { $('home-today').textContent = "Couldn't start"; $('home-progress').textContent = ''; return center({ name: 'Hub' }); }
     const filled = t.slots.map((x, n) => ({ ...x, n })).filter((x) => x.text.trim()), left = filled.filter((x) => !x.done).length, timer = t.timer, n = t.score.streak;
     $('home-today').textContent = !filled.length ? 'Nothing yet' : left ? `${left} thing${left === 1 ? '' : 's'} left` : 'All done';

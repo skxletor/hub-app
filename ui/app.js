@@ -1,11 +1,12 @@
 // The app's window. Adding a feature means adding a page here, and a spoke on the home page (home.js).
 const $ = (id) => document.getElementById(id);
-const PAGES = ['home', 'today', 'progress', 'files', 'settings'];
+const PAGES = ['home', 'today', 'progress', 'workouts', 'files', 'settings'];
 let s = null, updateError = '', changing = false, connectedOnce = false;
 
 function go(page) {
     for (const id of PAGES) $(`page-${id}`).hidden = id !== page;
     if (page === 'progress') drawProgress();
+    if (page === 'workouts') Workouts.open();
 }
 // The logo at the top of every page goes home. So do Esc and the mouse's back button.
 for (const top of document.querySelectorAll('.top')) {
