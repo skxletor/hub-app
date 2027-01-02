@@ -45,16 +45,16 @@ const PLANS = {
 };
 const BASE = { Chest: 1, Back: 1.2, Shoulders: 0.9, Biceps: 0.8, Triceps: 0.8, Quads: 1, Hamstrings: 0.9, Calves: 0.6, Abs: 0.6 };
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const PER_SET = { size: 3, strength: 4 };        // rough minutes per set, resting included
+const PER_SET = 3;             // rough minutes per set, resting included
 // What the questions start on. focus: the muscles you spent points on, in the order you spent them.
-const FIRST = { goal: 'size', days: 4, layout: 0, mins: 60, ex: 6, sets: 3, weeks: 8, focus: [] };
+const FIRST = { days: 4, layout: 0, mins: 60, ex: 6, sets: 3, weeks: 8, focus: [] };
 // The least and most each answer can be.
 const RANGE = { days: [2, 6], mins: [30, 120], ex: [2, 10], sets: [1, 6], weeks: [2, 16] };
-const fits = (a) => Math.max(1, Math.min(a.ex, Math.floor(a.mins / (a.sets * PER_SET[a.goal]))));
+const fits = (a) => Math.max(1, Math.min(a.ex, Math.floor(a.mins / (a.sets * PER_SET))));
 const BUDGET = 12;             // focus points you get, whatever the plan
 const addQP = (q, x) => { q[x.m] = (q[x.m] || 0) + x.s; for (const h of x.help) q[h] = (q[h] || 0) + x.s / 2; };
 const qpOf = (week) => { const q = {}; for (const d of week) if (d) d.ex.forEach((x) => addQP(q, x)); return q; };
-const reps = (x, goal) => (/plank$/i.test(x.n) ? '45 sec' : goal === 'strength' ? (x.kind === 'M' ? '3-5' : x.kind ? '5-8' : '8-12') : x.kind ? '6-10' : '10-15');
+const reps = (x) => (/plank$/i.test(x.n) ? '45 sec' : x.kind ? '6-10' : '10-15');
 const num = (n) => String(Math.round(n * 10) / 10);
 const signed = (d) => (d > 0 ? '+' : '\u2212') + num(Math.abs(d));
 // What a week gains and loses when one exercise turns into another, or changes its number of sets.
@@ -72,11 +72,11 @@ function generate(a) {
   const owed = (m) => BASE[m] / ((q[m] || 0) + a.sets);
   for (let turn = 0; turn < fits(a); turn++) for (const d of week) {
     if (!d) continue;
-    const cost = (x) => x.rank + 8 * Math.max(0, (used[x.n] || 0) - (a.goal === 'strength' && x.kind === 'M' ? 1 : 0)) + (a.goal === 'strength' && !x.kind ? 1.5 : 0);
+    const cost = (x) => x.rank + 8 * (used[x.n] || 0);
     const mine = (m) => d.ex.filter((x) => x.m === m).length, open = (m) => PICKS.filter((x) => x.m === m && (m !== 'Shoulders' || !/^Pu/.test(d.kind) || REAR.includes(x.n) === (d.kind === 'Pull')) && !d.ex.some((y) => y.n === x.n));
     const m = TYPES[d.kind].split(',').filter((k) => open(k).length).sort((x, y) => owed(y) / (1 + mine(y)) - owed(x) / (1 + mine(x)))[0];
     if (!m) continue;
-    const x = open(m).sort((y, z) => cost(y) - cost(z))[0], e = { n: x.n, m, help: x.help, kind: x.kind, s: a.sets, r: reps(x, a.goal) };
+    const x = open(m).sort((y, z) => cost(y) - cost(z))[0], e = { n: x.n, m, help: x.help, kind: x.kind, s: a.sets, r: reps(x) };
     d.ex.push(e); used[x.n] = (used[x.n] || 0) + 1; addQP(q, e);
   }
   focusOn(week, a);
@@ -123,7 +123,7 @@ function focusOn(week, a) {
       }
       for (const n of PICKS) {
         if (d.ex.some((x) => x.n === n.n) || !fair(n, d)) continue;
-        const e = { n: n.n, m: n.m, help: n.help, kind: n.kind, s: y.s, r: reps(n, a.goal) }, own = TYPES[d.kind].split(',').includes(n.m);
+        const e = { n: n.n, m: n.m, help: n.help, kind: n.kind, s: y.s, r: reps(n) }, own = TYPES[d.kind].split(',').includes(n.m);
         if (!own && TYPES[d.kind].split(',').includes(y.m) && guest(d) >= Math.floor(d.ex.length / 2)) continue;
         put(e, e.s); put(y, -y.s);
         const c = off() - was + (own ? 0 : 1.5) + (times[n.n] ? 0.8 : 0) + n.rank * 0.1 - (TYPES[d.kind].split(',').includes(y.m) ? 0 : 1.5) + (y.kind === 'M' ? 1 : 0) + 0.3;
@@ -142,7 +142,7 @@ const MOVES = [/calf/i, /rear|reverse pec|face pull/i, /lateral raise/i, /front 
 const moveOf = (x) => `${x.m}${MOVES.findIndex((re) => re.test(x.n))}`;
 // A new week just like this one, with other exercises: same days, same sets, same main muscles, and the
 // closest thing it can find to each lift. others: exercises from your other splits, to stay away from if it can.
-function derive(week, a, others = []) {
+function derive(week, others = []) {
   const old = new Set(week.flatMap((d) => (d ? d.ex.map((x) => x.n) : []))), seen = new Set(others), used = {};
   return week.map((d) => {
     if (!d) return null;
@@ -153,14 +153,32 @@ function derive(week, a, others = []) {
       if (!y) { ex.push({ ...x }); continue; }
       used[y.n] = (used[y.n] || 0) + 1;
       const timed = /plank$/i.test(x.n) !== /plank$/i.test(y.n);        // seconds instead of reps
-      ex.push({ n: y.n, m: y.m, help: y.help, kind: y.kind, s: x.s, r: timed || !x.r || !x.kind !== !y.kind ? reps(y, a.goal) : x.r });
+      ex.push({ n: y.n, m: y.m, help: y.help, kind: y.kind, s: x.s, r: timed || !x.r || !x.kind !== !y.kind ? reps(y) : x.r });
     }
     return { name: d.name, ex };
   });
 }
+// ---- Start dates ----
+// Dates are text like 2027-01-04, so comparing them as text puts them in order.
+// data.cur is the split you're using. Any other split either has no start date or one that hasn't come yet.
+function setStart(data, id, date, today) {
+  const p = data.splits.find((x) => x.id === id), old = data.splits.find((x) => x.id === data.cur);
+  p.start = date;
+  if (date && date <= today) { if (old && old !== p) old.start = ''; data.cur = id; } else if (old === p) data.cur = 0;
+}
+// Switches to a split once its day comes. True if it switched.
+function due(data, today) {
+  const ready = data.splits.filter((x) => x.id !== data.cur && x.start && x.start <= today).sort((x, y) => (x.start < y.start ? 1 : -1));
+  if (!ready.length) return false;
+  for (const x of ready.slice(1)) x.start = '';
+  setStart(data, ready[0].id, ready[0].start, today);
+  return true;
+}
+const addDays = (date, n) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+// Week 1 is the first 7 days, starting on the start date.
+const weekOf = (start, today) => (start ? Math.max(1, Math.floor((Date.parse(today) - Date.parse(start)) / 864e5 / 7) + 1) : 1);
 // Reads a split written out as text, like this. An exercise Hub doesn't know needs its muscle: "Zercher squat (Quads) 3 x 8".
 //   Split: My split
-//   Goal: size
 //   Weeks: 8
 //   Monday: Upper A
 //   Bench press 3 x 6-10
@@ -171,7 +189,7 @@ function read(text) {
   for (const line of lines) {
     const [, key, value] = /^([a-z]+):\s*(.*)$/i.exec(line) || [], k = (key || '').toLowerCase(), d = DAYS.findIndex((x) => x.toLowerCase() === k), n = Number(value);
     if (k === 'split') name = value;
-    else if (k === 'goal' && PER_SET[value.toLowerCase()]) a.goal = value.toLowerCase();
+    else if (k === 'goal') continue;             // from when you could pick strength
     else if (RANGE[k] && Number.isInteger(n)) a[k] = n;
     else if (k === 'layout' && Number.isInteger(n)) a.layout = n - 1;
     else if (k === 'focus') a.focus = value.split(',').flatMap((x) => { const [, m, c] = /^\s*([a-z]+)\s+(\d)\s*$/i.exec(x) || []; return m ? Array(Number(c)).fill(m[0].toUpperCase() + m.slice(1).toLowerCase()) : []; });
@@ -186,6 +204,6 @@ function read(text) {
   return { name, a, week };
 }
 
-return { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, fits, qpOf, planQP, reps, num, signed, change, generate, derive, read, find };
+return { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, fits, qpOf, planQP, reps, num, signed, change, generate, derive, read, find, setStart, due, addDays, weekOf };
 })();
 if (typeof module !== 'undefined') module.exports = Plan;

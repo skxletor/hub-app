@@ -1,7 +1,7 @@
 {
- "version": "2.0.0",
+ "version": "2.1.0",
  "shell": 1,
- "notes": "Hub 2.0: the Workouts page. Make splits, give points to the muscles you care about, swap exercises, and derive a new split when your weeks are up.",
+ "notes": "Pick a start date for each split, and Hub switches to it that day. The Size or Strength question is gone.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "eeff1f150825e7c0a7dcfe33376fb23c1836e3cbc9671b0972f1458476c8753c"
+   "sha256": "d665d606eb217bd825c7a22dc6a7a607bb6fe6260ca1d4b04eef92026a208879"
   },
   {
    "path": "lib/addon.js",
@@ -85,11 +85,11 @@
   },
   {
    "path": "lib/workouts.js",
-   "sha256": "c95990e954eedbb50a52dbba20b4bcb16aa98a1913c90626733160f4738238d3"
+   "sha256": "ad1378371dd295367853648f934442abf3851e17737f83a0f922660f3ef101bb"
   },
   {
    "path": "ui/app.css",
-   "sha256": "913bf584809dec9fe05e49f22c1e61049751ce7912eabcc354773f7a4ee804e9"
+   "sha256": "da4b649e388d20bd6cd395dc3f8fe611bed79e406bf424fa716337ca972c77ef"
   },
   {
    "path": "ui/app.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "ui/plan.js",
-   "sha256": "87bca8860a86fff65c912cb3357f8e844952b37356b36c592875e188326a3a52"
+   "sha256": "183f29ce751b4cf4c4a24586b4e6d4ccb2ab639b70f5e6382cc8dfccfe6cacc0"
   },
   {
    "path": "ui/popup.html",
@@ -161,7 +161,7 @@
   },
   {
    "path": "ui/workouts.js",
-   "sha256": "25179a9712d8a685e6bda4230038630df07aed7313a30840ddd4d00ed00ae738"
+   "sha256": "a3a18d1939e66195cd5fb76483198b2cf198c351158218104fa09f29f741bb48"
   },
   {
    "path": "addon/background.js",
