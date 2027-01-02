@@ -137,6 +137,27 @@ function focusOn(week, a) {
 }
 const seenQP = {}, planQP = (a) => { const k = JSON.stringify(a); return seenQP[k] || (seenQP[k] = qpOf(generate(a))); };       // remembers answers it already worked out
 
+// What kind of movement an exercise is, going by its name. The first match wins.
+const MOVES = [/calf/i, /rear|reverse pec|face pull/i, /lateral raise/i, /front raise/i, /upright row/i, /shrug/i, /leg curl|nordic|single-leg curl/i, /deadlift|good morning|back extension/i, /lunge|split squat|step-up/i, /squat|leg press|single-leg press/i, /leg extension/i, /leg raise|knee raise/i, /plank|pallof|ab wheel/i, /crunch|sit-up/i, /twist|woodchop/i, /pulldown|pull-up|chin-up/i, /\brow\b/i, /fly|pec deck/i, /incline.*press/i, /overhead extension|skull/i, /pushdown|kickback/i, /curl/i, /press|dip|push-up|bench/i];
+const moveOf = (x) => `${x.m}${MOVES.findIndex((re) => re.test(x.n))}`;
+// A new week just like this one, with other exercises: same days, same sets, same main muscles, and the
+// closest thing it can find to each lift. others: exercises from your other splits, to stay away from if it can.
+function derive(week, a, others = []) {
+  const old = new Set(week.flatMap((d) => (d ? d.ex.map((x) => x.n) : []))), seen = new Set(others), used = {};
+  return week.map((d) => {
+    if (!d) return null;
+    const ex = [];
+    for (const x of d.ex) {
+      const cost = (y) => 3 * change({ ...x, s: 2 }, { ...y, s: 2 }).reduce((n, c) => n + Math.abs(c.d), 0) + (moveOf(x) === moveOf(y) ? 0 : 4) + (x.kind === y.kind ? 0 : 0.5) + (old.has(y.n) ? 20 : 0) + 5 * (used[y.n] || 0) + (seen.has(y.n) ? 1.5 : 0) + y.rank * 0.05;
+      const y = ALL.filter((z) => z.m === x.m && z.n !== x.n && !ex.some((e) => e.n === z.n)).sort((p, q) => cost(p) - cost(q))[0];
+      if (!y) { ex.push({ ...x }); continue; }
+      used[y.n] = (used[y.n] || 0) + 1;
+      const timed = /plank$/i.test(x.n) !== /plank$/i.test(y.n);        // seconds instead of reps
+      ex.push({ n: y.n, m: y.m, help: y.help, kind: y.kind, s: x.s, r: timed || !x.r || !x.kind !== !y.kind ? reps(y, a.goal) : x.r });
+    }
+    return { name: d.name, ex };
+  });
+}
 // Reads a split written out as text, like this. An exercise Hub doesn't know needs its muscle: "Zercher squat (Quads) 3 x 8".
 //   Split: My split
 //   Goal: size
@@ -165,6 +186,6 @@ function read(text) {
   return { name, a, week };
 }
 
-return { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, fits, qpOf, planQP, reps, num, signed, change, generate, read, find };
+return { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, fits, qpOf, planQP, reps, num, signed, change, generate, derive, read, find };
 })();
 if (typeof module !== 'undefined') module.exports = Plan;

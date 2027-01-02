@@ -32,3 +32,13 @@ test('the exercise list makes sense, and searching it works', () => {
     for (const x of Plan.ALL) { assert(Plan.MUSCLES.includes(x.m) && ['', 'C', 'M'].includes(x.kind) && x.help.every((m) => Plan.MUSCLES.includes(m) && m !== x.m), x.n); const r = paste(null, `Split: A\nMonday: B\n${x.n} 3 x 8`); assert(!r.error, x.n); assert.equal(r.data.splits[0].week[1].ex[0].m, x.m, x.n); }
     assert(Plan.find('smith').length >= 10); assert.deepEqual(Plan.find('squat smith').map((x) => x.n), ['Smith machine squat', 'Smith machine split squat']); assert.equal(Plan.find('').length, Plan.ALL.length); assert.equal(Plan.find('zercher').length, 0);
 });
+test('deriving: same shape, new exercises, nearly the same QP', () => {
+    const all = []; for (const days of [2, 3, 4, 5, 6]) for (const layout of [0, 1]) for (const goal of ['size', 'strength']) { const a = A({ days, layout, goal, focus: ['Chest', 'Chest', 'Back'] }); all.push({ a, week: Plan.generate(a) }); }
+    for (const { a, week } of all) {
+        const old = new Set(week.flatMap((d) => (d ? d.ex.map((x) => x.n) : []))), was = JSON.stringify(week), next = Plan.derive(week, a), q0 = Plan.qpOf(week), q1 = Plan.qpOf(next); assert.equal(JSON.stringify(week), was, 'the old one is untouched');
+        next.forEach((d, i) => { assert.equal(!d, !week[i]); if (!d) return; assert.deepEqual(d.ex.map((x) => [x.m, x.s]), week[i].ex.map((x) => [x.m, x.s])); assert.equal(new Set(d.ex.map((x) => x.n)).size, d.ex.length, 'no doubles in a day'); for (const x of d.ex) assert(!old.has(x.n), x.n); });
+        for (const m of Plan.MUSCLES) assert(Math.abs((q1[m] || 0) - (q0[m] || 0)) <= 2, `${m} ${q0[m]} ${q1[m]}`);
+        const again = Plan.derive(week, a, next.flatMap((d) => (d ? d.ex.map((x) => x.n) : []))); assert.notDeepEqual(again, next, 'a second one is different');
+    }
+    assert.equal(Plan.derive([{ name: 'D', ex: [{ n: 'My own thing', m: 'Abs', help: [], kind: '', s: 3, r: '9' }] }], A())[0].ex[0].m, 'Abs');
+});

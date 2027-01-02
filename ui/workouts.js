@@ -3,7 +3,7 @@
 const Workouts = (() => {
     const { MUSCLES, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, num, signed } = Plan;
     let data = { splits: [], cur: 0, started: '', made: 1 };
-    const ui = { screen: 'list', open: 0, day: 0, a: FIRST, redo: false, last: null, start: {} };
+    const ui = { screen: 'list', open: 0, day: 0, a: FIRST, redo: false, last: null, start: {}, from: '' };
 
     // Makes a piece of the page: h('button', { className, onclick }, ...what goes inside)
     function h(tag, more = {}, ...kids) {
@@ -34,7 +34,7 @@ const Workouts = (() => {
         $('home-workouts').title = $('home-workouts').textContent;
     }
     function show(screen, more = {}) { Object.assign(ui, { screen, last: null }, more); draw(); $('page-workouts').scrollTop = 0; }
-    const openSplit = (p, day = new Date().getDay()) => show('week', { open: p.id, day, start: Plan.qpOf(p.week) });
+    const openSplit = (p, day = new Date().getDay()) => show('week', { open: p.id, day, start: Plan.qpOf(p.week), from: '' });
     function use(id) { data.cur = id; data.started = keyOf(new Date()); changed(); }
 
     // Redraws whatever screen is open, and puts the keyboard back on the button you just pressed.
@@ -43,7 +43,7 @@ const Workouts = (() => {
         const at = document.activeElement, was = at && $('w-body').contains(at) && (at.getAttribute('aria-label') || at.textContent);
         $('w-title').textContent = { list: 'Workouts', form: ui.redo ? 'Change answers' : 'New split', week: 'Edit split' }[ui.screen];
         $('w-back').hidden = ui.screen === 'list';
-        $('w-body').replaceChildren(...{ list: drawList, form: drawForm, week: drawWeek }[ui.screen]());
+        $('w-body').replaceChildren(...{ list: drawList, form: drawForm, week: drawWeek }[ui.screen]().filter(Boolean));
         const again = was && [...$('w-body').querySelectorAll('button, input')].find((x) => (x.getAttribute('aria-label') || x.textContent) === was);
         if (again && !again.disabled) again.focus({ preventScroll: true });
     }
@@ -57,16 +57,36 @@ const Workouts = (() => {
             out.push(h('section', { className: 'w-now' },
                 h('div', { className: 'w-ring' }, ring, h('p', {}, h('span', { textContent: 'Week' }), h('b', { textContent: `${Math.min(at, n)}/${n}` }))),
                 h('div', { className: 'w-grow' }, h('p', { className: 'w-pale', textContent: 'Using now' }), h('h2', { textContent: nameOf(p) }), h('p', { className: 'w-pale', textContent: about(p) }), h('p', { textContent: d ? `Today: ${nameOf(d)}` : 'Today: rest' }),
-                    h('div', { className: 'buttons' }, btn('Open', () => openSplit(p)), over && btn('Start again from week 1', () => use(p.id)))),
-                over && h('p', { className: 'w-over', textContent: `You finished all ${n} weeks. Pick another split below to switch, or start this one again.` })));
+                    h('div', { className: 'buttons' }, btn('Open', () => openSplit(p)), over && data.splits.length < 50 && btn('Derive a new one', () => derive(p)), over && btn('Start again from week 1', () => use(p.id)))),
+                over && h('p', { className: 'w-over', textContent: `You finished all ${n} weeks. Switch to another split below, derive a new one from this, or start it again.` })));
         }
-        out.push(h('div', { className: 'head w-head' }, h('h2', { textContent: p ? 'Your other splits' : 'Your splits' }), h('div', { className: 'buttons' }, btn('Paste a split', paste, '', { title: 'Adds a split you copied as text' }), btn('+ New split', () => show('form', { redo: false, a: FIRST }), 'main'))));
+        out.push(h('div', { className: 'head w-head' }, h('h2', { textContent: p ? 'Your other splits' : 'Your splits' }), h('div', { className: 'w-new' }, h('div', { className: 'buttons' }, btn('Paste a split', paste, '', { title: 'Adds a split you copied as text' }), btn('+ New split', () => show('form', { redo: false, a: FIRST }), 'main')), data.splits.length > 0 && btn('Derive from', chooseParent, '', { title: 'A new split like one you have, with different exercises' }))));
         out.push(h('ul', { className: 'w-list' }, rest.map((x) => h('li', {}, h('div', { className: 'w-grow' }, h('p', { className: 'w-name', textContent: nameOf(x) }), h('p', { className: 'soft', textContent: about(x) })),
             btn('Switch to this', () => use(x.id), '', { 'aria-label': `Switch to ${nameOf(x)}` }), btn('Open', () => openSplit(x), '', { 'aria-label': `Open ${nameOf(x)}` }), btn('Copy', () => copy(x), '', { 'aria-label': `Copy ${nameOf(x)}` }), btn('\u00d7', () => remove(x), 'del', { 'aria-label': `Delete ${nameOf(x)}`, title: 'Delete' })))));
         if (!rest.length) out.push(h('p', { className: 'soft', textContent: p ? 'No other splits yet.' : 'Nothing here yet. Make one, and Hub picks the exercises for you.' }));
         return out;
     }
     function copy(p) { data.splits.push({ ...structuredClone(p), id: data.made++, name: `${p.name.slice(0, 33)} (copy)` }); changed(); }
+    // A new split like p, with other exercises in it. The bars then compare the two.
+    function derive(p) {
+        const others = data.splits.filter((x) => x !== p).flatMap((x) => x.week.flatMap((d) => (d ? d.ex.map((e) => e.n) : []))), base = nameOf(p).replace(/, round \d+$/, '').slice(0, 29);
+        let n = 2;
+        while (data.splits.some((x) => x.name === `${base}, round ${n}`)) n++;
+        const made = { id: data.made++, name: `${base}, round ${n}`, a: structuredClone(p.a), week: Plan.derive(p.week, p.a, others) }, now = new Date().getDay(), first = made.week.findIndex(Boolean);
+        data.splits.push(made);
+        save(); drawHome();
+        openSplit(made, made.week[now] || first < 0 ? now : first);
+        Object.assign(ui, { start: Plan.qpOf(p.week), from: nameOf(p) });
+        draw();
+    }
+    function chooseParent() {
+        const box = $('w-panel');
+        box.replaceChildren(h('div', { className: 'head' }, h('h2', { id: 'w-panel-title', textContent: 'Derive from' }), btn('Cancel', () => box.close(), 'main')),
+            h('p', { className: 'soft', textContent: 'Pick a split. Hub makes a new one with the same days and sets, but different exercises for the same muscles. The one you pick stays as it is.' }),
+            h('ul', {}, data.splits.map((p) => h('li', {}, h('button', { type: 'button', onclick: () => { box.close(); derive(p); } }, h('span', {}, h('b', { textContent: nameOf(p) }), h('span', { className: 'w-bits', textContent: about(p) })), h('span', { className: 'w-mark', textContent: p.id === data.cur ? 'Using now' : '' }))))));
+        box.onpointerdown = (e) => { if (e.target === box && e.clientX < box.getBoundingClientRect().left) box.close(); };
+        box.showModal();
+    }
     async function remove(p) {
         if (!(await sure(`Delete ${nameOf(p)}?`, 'Its workouts go with it.', 'Delete', 'Keep it'))) return;
         data.splits = data.splits.filter((x) => x !== p);
@@ -144,8 +164,9 @@ const Workouts = (() => {
                 h('ul', { className: 'w-rows' }, w.ex.map((x, i) => row(p, w, x, i))), h('div', { className: 'w-wrap' }, btn('+ Add exercise', () => pick(p, w, null)), p.id === data.cur && ui.day === now && sets > 0 && onToday(nameOf(w), mins)));
         }
         return [h('div', { className: 'w-wrap' }, typing('Split name', p.name, 40, 'w-split', (v) => { p.name = v; }), btn('Change answers', () => show('form', { redo: true, a: p.a })), p.id === data.cur ? h('span', { className: 'w-using', textContent: '\u2713 Using now' }) : btn('Switch to this split', () => use(p.id), 'main')),
+            ui.from && h('p', { className: 'w-fit', role: 'status', textContent: `Made from ${ui.from}. Same days and sets, different exercises. Swap anything you don't like, then switch to it when you're ready.` }),
             h('div', { className: 'w-week' }, tiles), h('p', { className: 'w-small', textContent: 'Drag a day onto another to swap them.' }),
-            h('div', { className: 'w-two' }, h('section', { className: 'w-main' }, main), h('aside', { className: 'w-side' }, h('h2', { textContent: 'QP per week' }), h('p', { className: 'w-small', textContent: "Quality points: 1 per set for the main muscle, half for muscles that help. The line is 10, a common target. The last column is what you've changed since opening this split." }), bars(Plan.qpOf(p.week), ui.start))),
+            h('div', { className: 'w-two' }, h('section', { className: 'w-main' }, main), h('aside', { className: 'w-side' }, h('h2', { textContent: 'QP per week' }), h('p', { className: 'w-small', textContent: "Quality points: 1 per set for the main muscle, half for muscles that help. The line is 10, a common target. The last column is " + (ui.from ? `the difference from ${ui.from}.` : "what you've changed since opening this split.") }), bars(Plan.qpOf(p.week), ui.start))),
             h('div', { className: 'w-end' }, btn('Delete this split', () => remove(p)))];
     }
     async function restDay(p) {

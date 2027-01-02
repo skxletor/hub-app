@@ -1,7 +1,7 @@
 {
- "version": "1.10.1",
+ "version": "1.11.0",
  "shell": 1,
- "notes": "Lots more exercises to add or swap in, including Smith machine, cable and machine ones.",
+ "notes": "Derive from: makes a new split from one you have, with the same days and sets but different exercises. Good for when your weeks are up.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "a5be765180c26b45138ba6342343b3ce893749144fd936c443f58b6cf6ca9f2b"
+   "sha256": "fe7e07e0cde87c9d0a772d9b94e4decd16e533d43a47cdecdaf48321bd0b81b3"
   },
   {
    "path": "lib/addon.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "ui/app.css",
-   "sha256": "c9e386daf3f98289e4fa9ec93b9f0bd7c6a121b9af74ffb8bf03ae91c2503a09"
+   "sha256": "913bf584809dec9fe05e49f22c1e61049751ce7912eabcc354773f7a4ee804e9"
   },
   {
    "path": "ui/app.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "ui/plan.js",
-   "sha256": "59fbe6e6339e15df45462b9d62e2b5f8827f16b7a78f7e7329a998ec64ecb301"
+   "sha256": "87bca8860a86fff65c912cb3357f8e844952b37356b36c592875e188326a3a52"
   },
   {
    "path": "ui/popup.html",
@@ -161,7 +161,7 @@
   },
   {
    "path": "ui/workouts.js",
-   "sha256": "10122c6351362d785fce8bfba720c3b2fc1f685ec028f7201b5307455932d562"
+   "sha256": "25179a9712d8a685e6bda4230038630df07aed7313a30840ddd4d00ed00ae738"
   },
   {
    "path": "addon/background.js",
