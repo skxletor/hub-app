@@ -27,3 +27,8 @@ test('reading a split from text', () => {
     assert.deepEqual(p.week[1].ex.map((x) => [x.n, x.m, x.s, x.r, x.help.length]), [['Bench press', 'Chest', 4, '6-10', 2], ['Zercher squat', 'Quads', 3, '8', 0]]); assert.equal(p.week[5].ex[0].r, '45 sec');
     for (const bad of ['', 'hello', 'Split: A', 'Split: A\nMonday: B\nMade up thing 3 x 8', 'Split: A\nBench press 3 x 8']) assert(paste(null, bad).error, bad);
 });
+test('the exercise list makes sense, and searching it works', () => {
+    assert.equal(new Set(Plan.ALL.map((x) => x.n.toLowerCase())).size, Plan.ALL.length, 'no doubles');
+    for (const x of Plan.ALL) { assert(Plan.MUSCLES.includes(x.m) && ['', 'C', 'M'].includes(x.kind) && x.help.every((m) => Plan.MUSCLES.includes(m) && m !== x.m), x.n); const r = paste(null, `Split: A\nMonday: B\n${x.n} 3 x 8`); assert(!r.error, x.n); assert.equal(r.data.splits[0].week[1].ex[0].m, x.m, x.n); }
+    assert(Plan.find('smith').length >= 10); assert.deepEqual(Plan.find('squat smith').map((x) => x.n), ['Smith machine squat', 'Smith machine split squat']); assert.equal(Plan.find('').length, Plan.ALL.length); assert.equal(Plan.find('zercher').length, 0);
+});

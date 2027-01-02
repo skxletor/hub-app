@@ -1,7 +1,7 @@
 // The Workouts page: all your splits, the questions, and one split's week. plan.js does the thinking.
 // data is what's saved on this PC. ui is only what you're looking at right now.
 const Workouts = (() => {
-    const { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, num, signed } = Plan;
+    const { MUSCLES, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, num, signed } = Plan;
     let data = { splits: [], cur: 0, started: '', made: 1 };
     const ui = { screen: 'list', open: 0, day: 0, a: FIRST, redo: false, last: null, start: {} };
 
@@ -198,7 +198,7 @@ const Workouts = (() => {
         const search = h('input', { type: 'text', 'aria-label': 'Search exercises', placeholder: 'Search, or type your own', maxLength: 60, spellcheck: false, autocomplete: 'off', oninput: () => { muscle = ''; fill(); } });
         const note = h('p', { className: 'soft' }), muscles = h('div', { className: 'w-wrap' }), list = h('ul', {});
         function fill() {
-            const q = search.value.trim(), hits = ALL.filter((x) => x.n.toLowerCase().includes(q.toLowerCase())), own = !!q && !hits.length;
+            const q = search.value.trim(), hits = Plan.find(q), own = !!q && !hits.length;
             note.textContent = own ? `"${q}" isn't on the list. Which muscle is it mainly for?` : old ? `Keeps your ${old.s} set${old.s === 1 ? '' : 's'}. Green is QP you'd gain each week, red is QP you'd lose.` : '';
             note.hidden = !note.textContent;
             muscles.replaceChildren(...MUSCLES.map((m) => pill(m, !own && m === muscle, () => { if (own) { if (!has(q)) choose({ n: q, m }); if (!old) { search.value = ''; fill(); } } else { muscle = muscle === m ? '' : m; fill(); list.scrollTop = 0; } }, 'w-round')));

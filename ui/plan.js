@@ -15,7 +15,22 @@ const LIB = {
   Calves: ['Standing calf raise||', 'Seated calf raise||'],
   Abs: ['Hanging leg raise||', 'Cable crunch||', 'Plank||'],
 };
-const ALL = MUSCLES.flatMap((m) => LIB[m].map((t, rank) => { const [n, h, kind] = t.split('|'); return { n, m, help: h ? h.split(',') : [], kind, rank }; }));
+// More to add or swap in by hand. Hub doesn't pick these itself, so its plans stay simple.
+const MORE = {
+  Chest: ['Smith machine bench press|Triceps,Shoulders|C', 'Smith machine incline press|Shoulders,Triceps|C', 'Incline bench press|Shoulders,Triceps|M', 'Decline bench press|Triceps,Shoulders|C', 'Dumbbell bench press|Triceps,Shoulders|C', 'Machine incline press|Shoulders,Triceps|C', 'Pec deck||', 'Dumbbell fly||', 'Low-to-high cable fly||', 'High-to-low cable fly||'],
+  Back: ['Smith machine row|Biceps|C', 'Chest-supported row|Biceps|C', 'Machine row|Biceps|C', 'T-bar row|Biceps|C', 'Pendlay row|Biceps|M', 'Inverted row|Biceps|C', 'Chin-up|Biceps|C', 'Assisted pull-up|Biceps|C', 'Close-grip lat pulldown|Biceps|C', 'Straight-arm pulldown||', 'Dumbbell shrug||', 'Smith machine shrug||'],
+  Shoulders: ['Smith machine shoulder press|Triceps|C', 'Machine shoulder press|Triceps|C', 'Seated dumbbell press|Triceps|C', 'Arnold press|Triceps|C', 'Landmine press|Triceps,Chest|C', 'Cable lateral raise||', 'Machine lateral raise||', 'Front raise||', 'Upright row|Biceps|C', 'Smith machine upright row|Biceps|C', 'Reverse pec deck|Back|', 'Cable rear delt fly|Back|'],
+  Biceps: ['Dumbbell curl||', 'EZ-bar curl||', 'Cable curl||', 'Rope hammer curl||', 'Bayesian cable curl||', 'Machine curl||', 'Spider curl||', 'Concentration curl||', 'Reverse curl||'],
+  Triceps: ['Smith machine close-grip press|Chest,Shoulders|C', 'Bar pushdown||', 'Single-arm pushdown||', 'Cable overhead extension||', 'Dumbbell kickback||', 'Triceps dip|Chest,Shoulders|C', 'Machine dip|Chest,Shoulders|C', 'Diamond push-up|Chest,Shoulders|C', 'JM press|Chest|C'],
+  Quads: ['Smith machine squat|Hamstrings|C', 'Smith machine split squat|Hamstrings|C', 'Smith machine reverse lunge|Hamstrings|C', 'Front squat|Hamstrings|M', 'Hack squat|Hamstrings|C', 'Pendulum squat|Hamstrings|C', 'Belt squat|Hamstrings|C', 'Goblet squat|Hamstrings|C', 'Single-leg press|Hamstrings|C', 'Reverse lunge|Hamstrings|C', 'Step-up|Hamstrings|C', 'Single-leg extension||'],
+  Hamstrings: ['Trap bar deadlift|Quads,Back|M', 'Sumo deadlift|Quads,Back|M', 'Smith machine Romanian deadlift|Back|C', 'Dumbbell Romanian deadlift|Back|C', 'Single-leg Romanian deadlift|Back|C', 'Seated leg curl||', 'Lying leg curl||', 'Single-leg curl||', 'Nordic curl||', 'Back extension|Back|C'],
+  Calves: ['Smith machine calf raise||', 'Leg press calf raise||', 'Single-leg calf raise||', 'Donkey calf raise||'],
+  Abs: ['Machine crunch||', 'Crunch||', 'Decline sit-up||', 'Lying leg raise||', 'Captain\'s chair knee raise||', 'Ab wheel||', 'Side plank||', 'Russian twist||', 'Cable woodchop||', 'Pallof press||'],
+};
+const listed = (lib) => MUSCLES.flatMap((m) => lib[m].map((t, rank) => { const [n, h, kind] = t.split('|'); return { n, m, help: h ? h.split(',') : [], kind, rank }; }));
+const PICKS = listed(LIB), ALL = [...PICKS, ...listed(MORE)];
+// Every word you typed has to be in the name, in any order.
+const find = (q) => { const words = q.toLowerCase().split(/[\s-]+/).filter(Boolean); return ALL.filter((x) => words.every((w) => x.n.toLowerCase().includes(w))); };
 const TYPES = {
   Push: 'Chest,Shoulders,Triceps', Pull: 'Back,Biceps,Shoulders', Legs: 'Quads,Hamstrings,Calves,Abs', Upper: 'Chest,Back,Shoulders,Biceps,Triceps', Lower: 'Quads,Hamstrings,Calves,Abs', 'Full body': MUSCLES.join(),
   Chest: 'Chest,Abs', Back: 'Back,Abs', Shoulders: 'Shoulders,Abs', Arms: 'Biceps,Triceps', 'Chest + back': 'Chest,Back', 'Shoulders + arms': 'Shoulders,Biceps,Triceps',
@@ -39,7 +54,7 @@ const fits = (a) => Math.max(1, Math.min(a.ex, Math.floor(a.mins / (a.sets * PER
 const BUDGET = 12;             // focus points you get, whatever the plan
 const addQP = (q, x) => { q[x.m] = (q[x.m] || 0) + x.s; for (const h of x.help) q[h] = (q[h] || 0) + x.s / 2; };
 const qpOf = (week) => { const q = {}; for (const d of week) if (d) d.ex.forEach((x) => addQP(q, x)); return q; };
-const reps = (x, goal) => (x.n === 'Plank' ? '45 sec' : goal === 'strength' ? (x.kind === 'M' ? '3-5' : x.kind ? '5-8' : '8-12') : x.kind ? '6-10' : '10-15');
+const reps = (x, goal) => (/plank$/i.test(x.n) ? '45 sec' : goal === 'strength' ? (x.kind === 'M' ? '3-5' : x.kind ? '5-8' : '8-12') : x.kind ? '6-10' : '10-15');
 const num = (n) => String(Math.round(n * 10) / 10);
 const signed = (d) => (d > 0 ? '+' : '\u2212') + num(Math.abs(d));
 // What a week gains and loses when one exercise turns into another, or changes its number of sets.
@@ -58,7 +73,7 @@ function generate(a) {
   for (let turn = 0; turn < fits(a); turn++) for (const d of week) {
     if (!d) continue;
     const cost = (x) => x.rank + 8 * Math.max(0, (used[x.n] || 0) - (a.goal === 'strength' && x.kind === 'M' ? 1 : 0)) + (a.goal === 'strength' && !x.kind ? 1.5 : 0);
-    const mine = (m) => d.ex.filter((x) => x.m === m).length, open = (m) => ALL.filter((x) => x.m === m && (m !== 'Shoulders' || !/^Pu/.test(d.kind) || REAR.includes(x.n) === (d.kind === 'Pull')) && !d.ex.some((y) => y.n === x.n));
+    const mine = (m) => d.ex.filter((x) => x.m === m).length, open = (m) => PICKS.filter((x) => x.m === m && (m !== 'Shoulders' || !/^Pu/.test(d.kind) || REAR.includes(x.n) === (d.kind === 'Pull')) && !d.ex.some((y) => y.n === x.n));
     const m = TYPES[d.kind].split(',').filter((k) => open(k).length).sort((x, y) => owed(y) / (1 + mine(y)) - owed(x) / (1 + mine(x)))[0];
     if (!m) continue;
     const x = open(m).sort((y, z) => cost(y) - cost(z))[0], e = { n: x.n, m, help: x.help, kind: x.kind, s: a.sets, r: reps(x, a.goal) };
@@ -106,7 +121,7 @@ function focusOn(week, a) {
         put(x, -1); put(y, 1);
         if (c < best) { best = c; go = () => { x.s++; y.s--; put(x, 1); put(y, -1); }; }
       }
-      for (const n of ALL) {
+      for (const n of PICKS) {
         if (d.ex.some((x) => x.n === n.n) || !fair(n, d)) continue;
         const e = { n: n.n, m: n.m, help: n.help, kind: n.kind, s: y.s, r: reps(n, a.goal) }, own = TYPES[d.kind].split(',').includes(n.m);
         if (!own && TYPES[d.kind].split(',').includes(y.m) && guest(d) >= Math.floor(d.ex.length / 2)) continue;
@@ -150,6 +165,6 @@ function read(text) {
   return { name, a, week };
 }
 
-return { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, fits, qpOf, planQP, reps, num, signed, change, generate, read };
+return { MUSCLES, ALL, PLANS, DAYS, PER_SET, FIRST, RANGE, MOST, BUDGET, fits, qpOf, planQP, reps, num, signed, change, generate, read, find };
 })();
 if (typeof module !== 'undefined') module.exports = Plan;

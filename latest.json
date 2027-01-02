@@ -1,7 +1,7 @@
 {
- "version": "1.10.0",
+ "version": "1.10.1",
  "shell": 1,
- "notes": "New Workouts page: make workout splits, give points to the muscles you care about, swap exercises, and put today's workout on your Today page.",
+ "notes": "Lots more exercises to add or swap in, including Smith machine, cable and machine ones.",
  "files": [
   {
    "path": "main.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "816fb83dab173e49eb616b91bca147fb1c9b4cbd489332aeec7f1fc2453f79a5"
+   "sha256": "a5be765180c26b45138ba6342343b3ce893749144fd936c443f58b6cf6ca9f2b"
   },
   {
    "path": "lib/addon.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "ui/plan.js",
-   "sha256": "b8ba733dd7cb5efae674b574e884de489b996577ee3e23f94824d3ce170c8f69"
+   "sha256": "59fbe6e6339e15df45462b9d62e2b5f8827f16b7a78f7e7329a998ec64ecb301"
   },
   {
    "path": "ui/popup.html",
@@ -161,7 +161,7 @@
   },
   {
    "path": "ui/workouts.js",
-   "sha256": "e5aed55c88e1f3c583b5d9a0acbcf0f3ee1e30b9092fa987009f229ea6dee2c5"
+   "sha256": "10122c6351362d785fce8bfba720c3b2fc1f685ec028f7201b5307455932d562"
   },
   {
    "path": "addon/background.js",
